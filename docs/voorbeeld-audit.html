@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorbeeldaudit webshopkassa</title>
+<meta name="claude:search" content="Geanonimiseerde voorbeeldaudit van de toegankelijkheid van een Nederlandse webshop, van productpagina tot de eerste pagina van de kassa. Laat vier bevindingen zien met gevolg, oplossing en WCAG-criterium, plus wat niet is getest. Wit rapport met blauwe accenten en een nagetekende betaalkeuze.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Spectral:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#f1f1f6);--soft:light-dark(#55565f,#b4b6c6);--blue:light-dark(#1d2bd8,#a3abff);--field:light-dark(#eceef4,#1a1c2c);--line:light-dark(#c9cbd6,#3b3e55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header,section,footer{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+header>*,section>*,footer>*{max-width:1120px;margin-inline:auto}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:28px}h3{font-size:23px}
+p{margin:12px 0 0;max-width:68ch}a{color:var(--blue)}
+a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.meta{color:var(--soft);font-size:14px;margin:0 auto 14px;max-width:1120px}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.top p{font-size:17px}
+figure{margin:0;background:var(--field)}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;list-style:none;margin:0 auto;padding:0}
+.shots b{display:block;margin-bottom:10px}
+.opt{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--soft);padding:16px}
+.opt i{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--soft);background:radial-gradient(circle,var(--ink) 0 6px,transparent 7px)}
+.fix{outline:3px solid var(--blue);outline-offset:3px}
+figcaption{margin-top:18px;color:var(--soft);font-size:14px}
+.find{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 48px;padding-block:24px;border-top:1px solid var(--line)}
+.find p:first-child{margin-top:0}
+.tag{color:var(--soft);font-size:14px;margin-top:8px}
+code{font:14px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:var(--field);padding:1px 5px}
+.bars{margin:14px 0 0}.bars div{display:grid;grid-template-columns:10.5em minmax(0,1fr) 3em;gap:12px;align-items:center;margin-top:6px}
+.bars span{height:12px;background:var(--ink)}.bars .goal{background:var(--blue)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 48px}
+ul{margin:12px 0 0;padding-left:1.2em}li+li{margin-top:6px}.shots li{margin:0}
+footer{background:var(--field)}
+@media(max-width:640px){.shots,.find,.two{grid-template-columns:minmax(0,1fr)}.bars div{grid-template-columns:8.5em minmax(0,1fr) 2.6em}}
+@media print{@page{size:A4;margin:11mm}:root{color-scheme:light}body{font-size:11px;line-height:1.42;print-color-adjust:exact;-webkit-print-color-adjust:exact}header,section,footer{padding:9px 12px}h1{font-size:25px}h2{font-size:16px}h3{font-size:14px}.top p{font-size:12px}.meta,.tag,figcaption,code{font-size:10px}.find{padding-block:9px;break-inside:avoid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.shots{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}p,ul{margin-top:5px}li+li{margin-top:2px}.opt{padding:9px}figcaption{margin-top:9px}.bars{margin-top:5px}.bars div{margin-top:2px}.bars span{height:7px}}
+</style></head><body>
+<header><p class="meta">Voorbeeldaudit toegankelijkheid. Nederlandse webshop, geanonimiseerd. December 2026</p>
+<div class="top"><h1>Bij de betaalkeuze zie je niet waar je bent met het toetsenbord</h1>
+<p>Klanten die geen muis gebruiken, bedienen een webshop met de Tab-toets. In deze kassa verandert er niets zichtbaars als zij op de gekozen betaalmethode komen. Los dit als eerste op, samen met de cookiebalk die na het sluiten nog in de tabvolgorde staat.</p></div></header>
+<main>
+<section style="background:var(--field)" aria-label="Voorbeeld van de betaalkeuze"><figure>
+<ul class="shots"><li><b>Zonder focus</b><div class="opt"><i></i>Betaalmethode A</div></li>
+<li><b>Met focus, nu</b><div class="opt"><i></i>Betaalmethode A</div></li>
+<li><b>Met focus, na aanpassing</b><div class="opt fix"><i></i>Betaalmethode A</div></li></ul>
+<figcaption>Nagetekend naar schermafbeeldingen van de kassa. De eerste twee zijn gelijk: dat is het probleem.</figcaption></figure></section>
+<section><h2 style="margin-bottom:20px">Bevindingen, belangrijkste eerst</h2>
+<article class="find"><div><h3>De betaalkeuze toont geen focus</h3><p class="tag">WCAG 2.4.7 Focus zichtbaar. Bevestigd met schermafbeeldingen</p></div>
+<div><p><b>Gevolg:</b> de klant weet niet dat de pijltjestoetsen nu de betaalmethode wijzigen.</p>
+<p><b>Oplossing:</b> het echte keuzerondje is doorzichtig, dus geef het zichtbare vak een rand: <code>label:has(input:focus-visible) { outline: 3px solid; outline-offset: 3px }</code></p></div></article>
+<article class="find"><div><h3>De gesloten cookiebalk blijft bereikbaar</h3><p class="tag">WCAG 2.4.3 Focusvolgorde en 2.4.7. Vastgesteld in de kassa</p></div>
+<div><p><b>Gevolg:</b> na ‘Afwijzen’ schuift de balk uit beeld, maar vijf onderdelen blijven in de tabvolgorde. De klant drukt vijf keer op Tab zonder iets te zien gebeuren.</p>
+<p><b>Oplossing:</b> haal de balk na het sluiten uit de pagina, of zet er <code>inert</code> op.</p></div></article>
+<article class="find"><div><h3>Twee teksten hebben te weinig contrast</h3><p class="tag">WCAG 1.4.3 Contrast. Automatisch gemeten</p></div>
+<div><p><b>Gevolg:</b> een belangrijke servicemelding en de actieprijzen zijn slecht leesbaar voor slechtzienden en in fel licht.</p>
+<div class="bars"><div>Servicemelding<span style="width:61.1%"></span>2,75</div><div>Actieprijs<span style="width:94%"></span>4,23</div><div>Minimaal nodig<span class="goal" style="width:100%"></span>4,5</div></div>
+<p><b>Oplossing:</b> gebruik donkere tekst in de melding en maak de prijskleur iets donkerder.</p></div></article>
+<article class="find"><div><h3>Een leeg selectievakje lijkt aangevinkt</h3><p class="tag">Aandachtspunt, niet als WCAG-fout beoordeeld</p></div>
+<div><p><b>Gevolg:</b> bij focus verschijnt een licht vinkje in ‘Maak een account’, terwijl het vakje uit staat.</p>
+<p><b>Oplossing:</b> laat focus zien met een rand en bewaar het vinkje voor de status ‘aan’.</p></div></article></section>
+<section style="padding-top:0"><div class="two"><div><h2>Wat is getest</h2><ul>
+<li>Productpagina, winkelwagen en de eerste pagina van de kassa, in Chrome.</li>
+<li>Automatische controle op WCAG 2.1 A en AA, plus controles op toetsenbordgebruik en smalle schermen.</li>
+<li>De bevindingen over focus zijn daarna apart bekeken.</li></ul></div>
+<div><h2>Wat nog niet is getest</h2><ul>
+<li>Schermlezers. Of ‘toegevoegd aan winkelwagen’ wordt voorgelezen, bleef onduidelijk.</li>
+<li>Ingevulde formulieren, foutmeldingen, de betaling en de bevestiging.</li>
+<li>Het toetsenbordgebruik op de productpagina na de eerste circa 120 onderdelen.</li></ul></div></div></section>
+</main>
+<footer><h2>Waarom dit nu speelt</h2>
+<p>De ACM onderzocht 106 digitale diensten en vond bij allemaal toegankelijkheidsproblemen. Er volgt een nieuwe ronde met een bredere groep bedrijven. De toezichthouder raadt regelmatige audits aan en noemt alleen automatisch testen onvolledig. Bron: <a href="https://www.acm.nl/system/files/documents/onderzoeksrapportage-toegankelijkheid.pdf">ACM-onderzoeksrapportage, december 2026</a>.</p>
+<p>Dit voorbeeld is gebaseerd op openbare pagina’s en is niet in opdracht van de webshop gemaakt. Het is een steekproef, geen volledige audit of juridisch oordeel.</p></footer>
+</body></html>

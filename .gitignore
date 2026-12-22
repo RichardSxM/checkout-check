@@ -1,0 +1,6 @@
+node_modules/
+reports/
+.DS_Store
+.env*
+# Journeys for real shops can name clients: keep them out of git
+journeys/private/

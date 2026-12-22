@@ -1,0 +1,14 @@
+{
+  "name": "Example shop",
+  "baseUrl": "https://shop.example",
+  "permission": "none",
+  "steps": [
+    { "action": "goto", "path": "/" },
+    { "action": "checkpoint", "name": "Homepagina" },
+    { "action": "goto", "path": "/product/example" },
+    { "action": "checkpoint", "name": "Productpagina" },
+    { "action": "click", "selector": "button.add-to-cart", "expectStatus": true },
+    { "action": "goto", "path": "/cart" },
+    { "action": "checkpoint", "name": "Winkelmand" }
+  ]
+}

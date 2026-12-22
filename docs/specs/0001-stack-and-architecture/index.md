@@ -2,6 +2,7 @@
 
 **Date**: 2026-12-22
 **Status**: Proposed
+**Decision accepted**: 2026-12-22, not built yet
 
 ## Summary
 

@@ -38,6 +38,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 13 | Email alerts | Slice 3 | planned |
 | 14 | Operator screens | Slice 4 | planned |
 | 15 | Team members | Slice 4 | planned |
+| 20 | Test environment | Slice 4 | planned |
 | 16 | Subscriptions | Slice 4 | planned |
 | 17 | Privacy & legal pages | Slice 5 | planned |
 | 18 | Public website | Slice 5 | planned |
@@ -63,7 +64,15 @@ A good and a broken shop that prove the scanner finds what it should and nothing
 Choose what the web app, the database, sign in, the scan server and payments run on. The hard part is running real Chrome on a server for almost no money.
 **Done when:** the stack and its real monthly cost are recorded in a spec, a scan of the demo shop finishes on the chosen scan server, and the empty app runs locally and online.
 - [x] Decide the stack (spec): `/architect stack & architecture`
-- [ ] Scaffold from the decision: `/develop stack & architecture`
+- [ ] Build it: `/develop stack & architecture`
+  - [ ] Move the current code into workspaces, with every command and test still working
+  - [ ] Prove a demo shop scan on Cloud Run, with Chromium's sandbox on, and record its time and memory
+  - [ ] Prove the address guard blocks internal addresses
+  - [ ] Run the empty app locally and online, reading from Neon
+- [ ] Verify it: `/check verify stack & architecture`
+- [ ] Test it: `/test stack & architecture`
+- [ ] Review it: `/check review`
+- [ ] Document it: `/document`
 
 spec [0001](../specs/0001-stack-and-architecture/index.md)
 
@@ -71,6 +80,8 @@ spec [0001](../specs/0001-stack-and-architecture/index.md)
 Extend the current `AGENTS.md` to cover the web app, and add linting, formatting and automatic checks on each push.
 **Done when:** `AGENTS.md` matches the real project, and all checks run clean on every push.
 - [ ] Capture conventions and tooling choices: `/audit`
+- [ ] List the installed skills in `AGENTS.md`, and note that MCP servers were declined for now: `/audit`
+- [ ] Install the `react-email` skill (`resend/react-email`), its download failed twice before
 - [ ] Install the tooling: `/develop tooling`
 - [ ] Check it runs clean: `/test`
 
@@ -146,6 +157,11 @@ Your own screens to set up a shop's journey, test it and see failed scans. Until
 Several people from one agency work in the same account.
 **Done when:** an owner can invite and remove people, a removed person loses access at once, and roles limit who manages payment and members.
 - [ ] Design it (spec): `/architect team members`
+
+### 20. Test environment · needs a decision
+A separate online copy of the app and scan server, so mistakes show up before they reach agencies. Comes before subscriptions, because it must exist before the first paying agency.
+**Done when:** every change can be tried online before release, with its own database, files and secrets, and no production data in it.
+- [ ] Design it (spec): `/architect test environment`
 
 ### 16. Subscriptions · needs a decision
 Monthly plans with a limit on the number of shops, paid online, with correct VAT invoices.

@@ -23,7 +23,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | B | Journeys & order safety | Already built | existing |
 | C | Dutch report & command line | Already built | existing |
 | D | Demo shop & tests | Already built | existing |
-| 1 | Stack & architecture | Foundation | planned |
+| 1 | Stack & architecture | Foundation | in-progress |
 | 2 | Coding standards & tooling | Foundation | planned |
 | 3 | Data model | Foundation | planned |
 | 4 | Design system & UI foundation | Foundation | planned |
@@ -59,10 +59,13 @@ A good and a broken shop that prove the scanner finds what it should and nothing
 
 ## Foundations
 
-### 1. Stack & architecture · needs a decision
+### 1. Stack & architecture · in-progress
 Choose what the web app, the database, sign in, the scan server and payments run on. The hard part is running real Chrome on a server for almost no money.
 **Done when:** the stack and its real monthly cost are recorded in a spec, a scan of the demo shop finishes on the chosen scan server, and the empty app runs locally and online.
-- [ ] Decide the stack (spec): `/architect stack & architecture`
+- [x] Decide the stack (spec): `/architect stack & architecture`
+- [ ] Scaffold from the decision: `/develop stack & architecture`
+
+spec [0001](../specs/0001-stack-and-architecture/index.md)
 
 ### 2. Coding standards & tooling
 Extend the current `AGENTS.md` to cover the web app, and add linting, formatting and automatic checks on each push.

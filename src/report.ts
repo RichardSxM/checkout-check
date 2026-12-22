@@ -75,6 +75,6 @@ ${detected.map(card).join('\n') || '<p>De automatische regels vonden geen proble
 <p>Deze punten kunnen vals alarm zijn. Bevestig ze voordat je ze als probleem meldt.</p>
 ${review.map(card).join('\n') || '<p>Geen punten.</p>'}
 <h2>Gecontroleerde stappen</h2>
-<ol class="steps">${result.checkpoints.map((c) => `<li><h3>${esc(c.name)}</h3><img src="${esc(c.screenshot)}" alt="Schermafbeelding van de stap ${esc(c.name)}"><p>${c.tabStops} onderdelen bereikt met de Tab-toets</p></li>`).join('')}</ol>
+<ol class="steps">${result.checkpoints.map((c) => `<li><h3>${esc(c.name)}</h3><img src="${esc(c.screenshot)}" alt="Schermafbeelding van de stap ${esc(c.name)}"><p>${c.tabStops} onderdelen bereikt met de Tab-toets${c.tabLimitReached ? '. De controle stopte bij dit maximum; controleer de rest van de pagina met de hand' : ''}</p></li>`).join('')}</ol>
 </main></body></html>`;
 }

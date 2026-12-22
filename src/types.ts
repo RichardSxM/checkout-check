@@ -36,7 +36,7 @@ export interface Finding {
   elements: FindingElement[];
 }
 
-export interface Checkpoint { name: string; url: string; title: string; screenshot: string; tabStops: number }
+export interface Checkpoint { name: string; url: string; title: string; screenshot: string; tabStops: number; /** The page has more tab stops than we checked. */ tabLimitReached: boolean }
 
 export interface ScanResult {
   journey: string;

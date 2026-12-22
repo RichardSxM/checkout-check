@@ -1,8 +1,10 @@
-export interface FocusInfo { key: string; selector: string; html: string; name: string; visible: boolean; frame: boolean; style: string }
+export interface FocusInfo { key: string; selector: string; html: string; name: string; visible: boolean; frame: boolean; /** Shows a text cursor, which counts as visible focus. */ caret: boolean; style: string }
 interface Helpers {
   describe(el: Element): { selector: string; html: string };
   active(): FocusInfo | null;
   styleOf(key: string): string | null;
+  /** Makes the next Tab start at the top of the page. */
+  toTop(): void;
   mouseOnly(): { selector: string; html: string; detail: string }[];
   watchStatus(): void;
   statusSeen(): boolean;
@@ -60,6 +62,13 @@ export function installHelpers(): void {
     return out.join('~');
   };
 
+  const hasCaret = (el: Element): boolean => {
+    const typed = el instanceof HTMLTextAreaElement || (el instanceof HTMLElement && el.isContentEditable)
+      || (el instanceof HTMLInputElement && ['text', 'email', 'tel', 'number', 'password', 'search', 'url'].includes(el.type));
+    const color = getComputedStyle(el).caretColor;
+    return typed && !(el as HTMLInputElement).readOnly && !/^rgba\(.*, 0\)$/.test(color);
+  };
+
   const LIVE = '[aria-live="polite"], [aria-live="assertive"], [role="status"], [role="alert"], [role="log"], output';
 
   window.__cc = {
@@ -69,9 +78,16 @@ export function installHelpers(): void {
       if (!el || el === document.body || el === document.documentElement) return null;
       let key = ids.get(el);
       if (!key) { key = String(next++); ids.set(el, key); keys.set(key, el); }
-      return { key, ...describe(el), name: nameOf(el), visible: visible(el), frame: el.tagName === 'IFRAME', style: look(el) };
+      return { key, ...describe(el), name: nameOf(el), visible: visible(el), frame: el.tagName === 'IFRAME', caret: hasCaret(el), style: look(el) };
     },
     styleOf(key) { const el = keys.get(key); return el?.isConnected ? look(el) : null; },
+    toTop() {
+      const start = document.createElement('span');
+      start.tabIndex = -1;
+      document.body.prepend(start);
+      start.focus({ preventScroll: true });
+      start.remove();
+    },
     mouseOnly() {
       const found = [];
       for (const el of document.body.querySelectorAll('*')) {

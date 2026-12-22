@@ -8,14 +8,15 @@ import { assertSafeClick, blockPaymentPages } from './safety.ts';
 import type { Journey, ScanResult, Step } from './types.ts';
 
 const settle = async (page: Page) => {
-  await page.waitForLoadState('load');
+  // One hanging image or tracker must not stop the scan, so waiting for "load" is limited.
+  await page.waitForLoadState('load', { timeout: 8_000 }).catch(() => {});
   await page.waitForTimeout(700); // be gentle with the shop, and let late scripts render
 };
 
 async function runStep(page: Page, step: Step, journey: Journey, outDir: string, result: ScanResult): Promise<void> {
   switch (step.action) {
     case 'goto': {
-      const response = await page.goto(resolvePath(journey.baseUrl, step.path), { waitUntil: 'load' });
+      const response = await page.goto(resolvePath(journey.baseUrl, step.path), { waitUntil: 'domcontentloaded' });
       if (response && !response.ok()) throw new Error(`${step.path} answered with HTTP ${response.status()}`);
       return settle(page);
     }
@@ -43,7 +44,7 @@ async function runStep(page: Page, step: Step, journey: Journey, outDir: string,
       result.findings.push(...await axeCheck(page, step.name));
       const keyboard = await keyboardCheck(page, step.name);
       result.findings.push(...keyboard.findings, ...await reflowCheck(page, step.name));
-      result.checkpoints.push({ name: step.name, url: page.url(), title: await page.title(), screenshot, tabStops: keyboard.tabStops });
+      result.checkpoints.push({ name: step.name, url: page.url(), title: await page.title(), screenshot, tabStops: keyboard.tabStops, tabLimitReached: keyboard.limitReached });
     }
   }
 }

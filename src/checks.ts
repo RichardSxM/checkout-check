@@ -29,33 +29,48 @@ function own(checkpoint: string, rule: string, criterion: string, severity: Seve
   return [{ checkpoint, rule, criteria: [criterion], title, fix, severity, certainty: 'review', wcag22Only: false, elements }];
 }
 
-export async function keyboardCheck(page: Page, checkpoint: string, maxTabs = 120): Promise<{ findings: Finding[]; tabStops: number }> {
+export async function keyboardCheck(page: Page, checkpoint: string, maxTabs = 120): Promise<{ findings: Finding[]; tabStops: number; limitReached: boolean }> {
   const noIndicator: FindingElement[] = [];
   const hidden: FindingElement[] = [];
   const trapped: FindingElement[] = [];
   const seen = new Set<string>();
   let previous: FocusInfo | null = null;
   let repeats = 0;
+  let limitReached = true;
+  let wrapped = false;
+  // The first three parts are the element itself, the rest is what surrounds it (see look()).
+  const around = (style: string) => style.split('~').slice(3).join('~');
 
   for (let i = 0; i < maxTabs; i++) {
     await page.keyboard.press('Tab');
     await page.waitForTimeout(40);
     const current = await page.evaluate(() => window.__cc.active());
 
-    if (previous && current?.key !== previous.key && !previous.frame && previous.visible) {
+    if (previous && current?.key !== previous.key && !previous.frame) {
       const after = await page.evaluate((key) => window.__cc.styleOf(key), previous.key);
-      if (after !== null && after === previous.style) {
+      if (!previous.visible) {
+        // A transparent input inside a styled box is fine if the box shows the focus.
+        if (after === null || around(after) === around(previous.style)) {
+          hidden.push({ selector: previous.selector, html: previous.html, detail: previous.name });
+        }
+      } else if (after !== null && after === previous.style && !previous.caret) {
         noIndicator.push({ selector: previous.selector, html: previous.html, detail: previous.name });
       }
     }
-    if (!current) break; // past the last element
+    if (!current) { // past the last element
+      if (wrapped) { limitReached = false; break; }
+      // An earlier click may have left us halfway down the page, so go round once from the top.
+      wrapped = true;
+      previous = null;
+      await page.evaluate(() => window.__cc.toTop());
+      continue;
+    }
     if (current.key === previous?.key && !current.frame) {
-      if (++repeats === 3) { trapped.push({ selector: current.selector, html: current.html, detail: current.name }); break; }
+      if (++repeats === 3) { trapped.push({ selector: current.selector, html: current.html, detail: current.name }); limitReached = false; break; }
       continue;
     }
     repeats = 0;
-    if (seen.has(current.key) && !current.frame) break; // came full circle, for example inside a dialog
-    if (!current.visible && !current.frame) hidden.push({ selector: current.selector, html: current.html, detail: current.name });
+    if (seen.has(current.key) && !current.frame) { limitReached = false; break; } // came full circle, for example inside a dialog
     seen.add(current.key);
     previous = current;
   }
@@ -64,6 +79,7 @@ export async function keyboardCheck(page: Page, checkpoint: string, maxTabs = 12
   await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); window.scrollTo(0, 0); });
   return {
     tabStops: seen.size,
+    limitReached,
     findings: [
       ...own(checkpoint, 'keyboard-unreachable', '2.1.1', 'critical', 'Onderdeel lijkt alleen met de muis te werken',
         'Gebruik een echte <button> of <a href>, zodat het onderdeel met Tab bereikbaar en met Enter te bedienen is.', mouseOnly),
@@ -71,8 +87,8 @@ export async function keyboardCheck(page: Page, checkpoint: string, maxTabs = 12
         'Zorg dat de Tab-toets het onderdeel altijd kan verlaten.', trapped),
       ...own(checkpoint, 'focus-not-visible', '2.4.7', 'serious', 'Geen zichtbare focus gevonden',
         'Geef het onderdeel met :focus-visible een duidelijke rand en verwijder outline: none.', noIndicator),
-      ...own(checkpoint, 'focus-on-hidden', '2.4.3', 'serious', 'Focus komt op een onzichtbaar onderdeel',
-        'Haal verborgen onderdelen uit de tabvolgorde met hidden, inert of display: none.', hidden),
+      ...own(checkpoint, 'focus-on-hidden', '2.4.3', 'serious', 'Focus lijkt onzichtbaar: verborgen onderdeel of eigen keuzevakje zonder focusrand',
+        'Staat het onderdeel buiten beeld, zoals een gesloten menu? Haal het uit de tabvolgorde met hidden, inert of display: none. Is het een eigen vormgegeven keuzevakje? Geef het zichtbare deel een focusrand.', hidden),
     ],
   };
 }

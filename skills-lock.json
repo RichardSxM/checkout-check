@@ -1,0 +1,82 @@
+{
+  "skills": {
+    "better-auth-best-practices": {
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "computedHash": "2773c3687f2cf96d659049ebf2d8c86058a33541b09360712df0dc6b1404c403",
+      "skillPath": "better-auth/best-practices/SKILL.md",
+      "source": "better-auth/skills",
+      "sourceType": "github"
+    },
+    "better-auth-security-best-practices": {
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "computedHash": "36e9710eaa13c61c00bec00a4902fdc6ed829e6de13127238ae57494e93c1d9d",
+      "skillPath": "security/SKILL.md",
+      "source": "better-auth/skills",
+      "sourceType": "github"
+    },
+    "cloud-run-basics": {
+      "commit": "50f46fa074ee77168d1d3ea8b01bc859b33a95be",
+      "computedHash": "22569bd006d4691dea55dca8b2862af731805019a79e2d106926345649f0d13f",
+      "skillPath": "skills/cloud/cloud-run-basics/SKILL.md",
+      "source": "google/skills",
+      "sourceType": "github"
+    },
+    "google-cloud-storage-basics": {
+      "commit": "50f46fa074ee77168d1d3ea8b01bc859b33a95be",
+      "computedHash": "7df0a2e6f0822202604be2a7459f2b2ff0ee1f408022034a680f24313ae50554",
+      "skillPath": "skills/cloud/google-cloud-storage-basics/SKILL.md",
+      "source": "google/skills",
+      "sourceType": "github"
+    },
+    "neon-postgres": {
+      "commit": "cb03db54826290595f753ebc59530da6c796ebf8",
+      "computedHash": "b78797ba374234f8b730d7eb06e9845d95379fbecfcd227e02b0d463bab9e143",
+      "skillPath": "skills/neon-postgres/SKILL.md",
+      "source": "neondatabase/agent-skills",
+      "sourceType": "github"
+    },
+    "organization-best-practices": {
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "computedHash": "e5b1238c3b62c789918fe397ed52787742e50944343de33f459629f29b0fe922",
+      "skillPath": "better-auth/organization/SKILL.md",
+      "source": "better-auth/skills",
+      "sourceType": "github"
+    },
+    "playwright-best-practices": {
+      "commit": "0b75b5835a87de1fdd202ba965f3bc5a27738fdf",
+      "computedHash": "111e9d3e9d63dea34814120fb6583c0b28ee45371662801d8e8d8bdf4b05dcb0",
+      "skillPath": "playwright-best-practices/SKILL.md",
+      "source": "currents-dev/playwright-best-practices-skill",
+      "sourceType": "github"
+    },
+    "react-aria": {
+      "computedHash": "a9d84819b7cb96ec63a36f2daacb7944c3594ce129d9a7160974a6a98089b66f",
+      "source": "react-aria.adobe.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://react-aria.adobe.com",
+      "wellKnownDigest": "sha256:b270ac0b3159980138ad1e985050b903358f7795921b11640f33a270f73238ad"
+    },
+    "resend": {
+      "commit": "b4409c4884fcfd2591a796d5d4e23ec1fb9473be",
+      "computedHash": "7db01d5e925277a93494891b4d3b501ae694222d4829c9be23687dadaf2f963a",
+      "skillPath": "skills/resend/SKILL.md",
+      "source": "resend/resend-skills",
+      "sourceType": "github"
+    },
+    "sentry-tanstack-start-sdk": {
+      "commit": "0fb614728124f527c52f9e0e7ecbb93a6c1c6d3b",
+      "computedHash": "7a4a6baf8349936545957582e02d3112ef1bb58a0ccd925e1290449a3c411093",
+      "skillPath": "skills-legacy/sentry-tanstack-start-sdk/SKILL.md",
+      "source": "getsentry/sentry-for-ai",
+      "sourceType": "github"
+    },
+    "tanstack-start-best-practices": {
+      "commit": "b2fc14c974b2ca09b38de09c28237f240175205b",
+      "computedHash": "d9827c80844a520af294229cc2051154ab6ad2ef3968a597e860330cf36117d2",
+      "skillPath": "skills/tanstack-start/SKILL.md",
+      "source": "DeckardGer/tanstack-agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

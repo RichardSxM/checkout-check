@@ -7,6 +7,31 @@ settings:
 importers:
 
   .:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.5
+        version: 24.19.5
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
+  apps/jobs:
+    dependencies:
+      '@checkout-check/scanner':
+        specifier: workspace:*
+        version: link:../../packages/scanner
+      playwright-core:
+        specifier: 1.66.1
+        version: 1.66.1
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.5
+        version: 24.19.5
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
+  packages/scanner:
     dependencies:
       '@axe-core/playwright':
         specifier: ^4.14.1
@@ -15,7 +40,7 @@ importers:
         specifier: ^4.14.1
         version: 4.14.1
       playwright-core:
-        specifier: ^1.66.1
+        specifier: 1.66.1
         version: 1.66.1
     devDependencies:
       '@types/node':

@@ -1,8 +1,8 @@
 # 0001. Stack and architecture for the web app and online scans
 
 **Date**: 2026-12-22
-**Status**: Proposed
-**Decision accepted**: 2026-12-22, not built yet
+**Status**: In Progress
+**Decision accepted**: 2026-12-22
 
 ## Summary
 

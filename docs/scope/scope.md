@@ -47,16 +47,16 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 ## Already built
 
 ### A. Checkout scanner · existing
-Runs a journey in Chrome with axe checks plus our own keyboard, focus, status and narrow screen checks. Reliability work is feature 9. code in `src/scanner.ts`, `src/checks.ts`, `src/page-helpers.ts`
+Runs a journey in Chrome with axe checks plus our own keyboard, focus, status and narrow screen checks. Reliability work is feature 9. code in `packages/scanner/src/scanner.ts`, `packages/scanner/src/checks.ts`, `packages/scanner/src/page-helpers.ts`
 
 ### B. Journeys & order safety · existing
-Reads the steps for a shop, limits what is allowed without permission, and refuses to place an order. code in `src/journey.ts`, `src/safety.ts`
+Reads the steps for a shop, limits what is allowed without permission, and refuses to place an order. code in `packages/scanner/src/journey.ts`, `packages/scanner/src/safety.ts`
 
 ### C. Dutch report & command line · existing
-Writes a grouped Dutch report, the raw findings and screenshots. code in `src/report.ts`, `src/rules-nl.ts`, `src/cli.ts`
+Writes a grouped Dutch report, the raw findings and screenshots. code in `packages/scanner/src/report.ts`, `packages/scanner/src/rules-nl.ts`, `packages/scanner/src/cli.ts`
 
 ### D. Demo shop & tests · existing
-A good and a broken shop that prove the scanner finds what it should and nothing else. code in `src/demo-shop.ts`, `test/`
+A good and a broken shop that prove the scanner finds what it should and nothing else. code in `packages/scanner/src/demo-shop.ts`, `packages/scanner/test/`
 
 ## Foundations
 
@@ -65,16 +65,16 @@ Choose what the web app, the database, sign in, the scan server and payments run
 **Done when:** the stack and its real monthly cost are recorded in a spec, a scan of the demo shop finishes on the chosen scan server, and the empty app runs locally and online.
 - [x] Decide the stack (spec): `/architect stack & architecture`
 - [ ] Build it: `/develop stack & architecture`
-  - [ ] Move the current code into workspaces, with every command and test still working
+  - [x] Move the current code into workspaces, with every command and test still working
   - [ ] Prove a demo shop scan on Cloud Run, with Chromium's sandbox on, and record its time and memory
-  - [ ] Prove the address guard blocks internal addresses
+  - [ ] Prove the address guard blocks internal addresses (built and passing on a laptop, still to prove on Cloud Run)
   - [ ] Run the empty app locally and online, reading from Neon
 - [ ] Verify it: `/check verify stack & architecture`
 - [ ] Test it: `/test stack & architecture`
 - [ ] Review it: `/check review`
 - [ ] Document it: `/document`
 
-spec [0001](../specs/0001-stack-and-architecture/index.md)
+spec [0001](../specs/0001-stack-and-architecture/index.md) · code in `packages/scanner/`, `apps/jobs/`
 
 ### 2. Coding standards & tooling
 Extend the current `AGENTS.md` to cover the web app, and add linting, formatting and automatic checks on each push.
@@ -109,7 +109,7 @@ Add a client shop and record who gave permission to scan it. Without permission 
 
 ### 7. Online scan runner · needs a decision
 Run the existing scanner on a server from a button. It opens addresses that customers type in, so it must never reach private networks or place an order.
-**Done when:** a scan can be started, shows its progress, survives a crash or timeout with a clear message, keeps every safety rule in `src/safety.ts`, and refuses internal addresses.
+**Done when:** a scan can be started, shows its progress, survives a crash or timeout with a clear message, keeps every safety rule in `packages/scanner/src/safety.ts`, and refuses internal addresses.
 - [ ] Design it (spec): `/architect online scan runner`
 
 ### 8. Scan results page · needs a decision

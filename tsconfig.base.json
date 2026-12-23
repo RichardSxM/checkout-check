@@ -4,6 +4,5 @@
     "lib": ["ES2024", "DOM", "DOM.Iterable"], "types": ["node"],
     "strict": true, "noEmit": true, "skipLibCheck": true, "resolveJsonModule": true,
     "allowImportingTsExtensions": true, "erasableSyntaxOnly": true, "verbatimModuleSyntax": true
-  },
-  "include": ["src", "test"]
+  }
 }

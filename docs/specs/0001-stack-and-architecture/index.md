@@ -192,6 +192,14 @@ Use the free Google address (`run.app`) for now. The address for launch is **not
 
 ## Prove this first
 
+**Order changed on 2026-12-24:** nothing runs on Google Cloud until feature 7, because it needs a billing account and you want to stay at €0 for now. Until then:
+
+- Scans and the app run on your own computer, and the database is on Neon's free plan.
+- GitHub Actions runs the tests on Linux, with Chrome's sandbox and the address guard on. It is for testing only, never for scans for customers.
+- Container images will be built by GitHub Actions, so nobody needs Docker on their own computer.
+
+Passing on GitHub's Linux machine does not prove Cloud Run. All four tests below still have to pass there before feature 7 is built.
+
 These are the risks that could change the decision, so test them before building screens:
 
 1. A scan of the demo shop finishes on Cloud Run Jobs in Frankfurt and gives the same findings as on a laptop. Record its time and memory use.

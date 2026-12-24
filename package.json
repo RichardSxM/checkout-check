@@ -11,7 +11,9 @@
     "scan": "node packages/scanner/src/cli.ts",
     "demo": "node packages/scanner/src/demo.ts",
     "test": "node --test packages/*/test/*.test.ts apps/*/test/*.test.ts",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "dev": "pnpm --filter @checkout-check/web dev",
+    "build": "pnpm --filter @checkout-check/web build"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

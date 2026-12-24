@@ -11,6 +11,8 @@ pnpm scan journeys/example.json    # scan the shop described in a journey file
 pnpm test && pnpm typecheck
 ```
 
+The web app is in `apps/web`. Copy `apps/web/.env.example` to `apps/web/.env`, fill in the database address and run `pnpm dev`.
+
 Each scan writes `report.html`, `findings.json` and screenshots to `reports/`, which git ignores.
 
 ## Journeys

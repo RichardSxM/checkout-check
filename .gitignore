@@ -4,3 +4,7 @@ reports/
 .env*
 # Journeys for real shops can name clients: keep them out of git
 journeys/private/
+.output/
+.nitro/
+.tanstack/
+!.env.example

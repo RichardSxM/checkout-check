@@ -66,15 +66,15 @@ Choose what the web app, the database, sign in, the scan server and payments run
 - [x] Decide the stack (spec): `/architect stack & architecture`
 - [ ] Build it: `/develop stack & architecture`
   - [x] Move the current code into workspaces, with every command and test still working
-  - [ ] Prove a demo shop scan on Linux in GitHub Actions, with Chrome's sandbox on
-  - [ ] Prove the address guard blocks internal addresses, on a laptop and on Linux
+  - [x] Prove a demo shop scan on Linux in GitHub Actions, with Chrome's sandbox on
+  - [x] Prove the address guard blocks internal addresses, on a laptop and on Linux
   - [ ] Run the empty app locally, reading from Neon
 - [ ] Verify it: `/check verify stack & architecture`
 - [ ] Test it: `/test stack & architecture`
 - [ ] Review it: `/check review`
 - [ ] Document it: `/document`
 
-spec [0001](../specs/0001-stack-and-architecture/index.md) · code in `packages/scanner/`, `apps/jobs/`
+spec [0001](../specs/0001-stack-and-architecture/index.md) · code in `packages/scanner/`, `apps/jobs/`, `apps/web/`
 
 ### 2. Coding standards & tooling
 Extend the current `AGENTS.md` to cover the web app, and add linting, formatting and automatic checks on each push.

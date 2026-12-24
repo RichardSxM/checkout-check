@@ -21,6 +21,8 @@ pnpm demo                        # scan the built in broken shop
 pnpm scan <journey.json> [out]   # scan a shop, writes to reports/
 pnpm test                        # unit and browser tests, needs Chrome
 pnpm typecheck
+pnpm dev                         # the web app on localhost:3000, needs apps/web/.env
+pnpm build
 ```
 
 ## Specs

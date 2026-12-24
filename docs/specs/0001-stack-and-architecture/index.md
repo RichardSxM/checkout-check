@@ -233,7 +233,7 @@ If the first or second test fails, Cloudflare Browser Run is the next option to 
 
 ## Follow-up
 
-- [ ] Create a private GitHub repo. This project has no remote yet, and automatic checks and releases need one.
+- [x] Create a private GitHub repo. This project has no remote yet, and automatic checks and releases need one.
 - [ ] Check the current free limits and EU data options of Resend, Sentry and Secret Manager, plus Stripe's fees for iDEAL and direct debit.
 - [ ] Decide the launch address with feature 18.
 - [ ] Confirm on Neon that the backup role can be allowed to bypass the agency rules, before feature 19 builds backups.

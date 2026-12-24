@@ -64,11 +64,11 @@ A good and a broken shop that prove the scanner finds what it should and nothing
 Choose what the web app, the database, sign in, the scan server and payments run on. The hard part is running real Chrome on a server for almost no money.
 **Done when:** the stack and its real monthly cost are recorded in a spec, a scan of the demo shop passes on Linux with the sandbox and the address guard on, and the empty app runs locally and reads from the database. Running online moved to feature 7, to keep everything free for now.
 - [x] Decide the stack (spec): `/architect stack & architecture`
-- [ ] Build it: `/develop stack & architecture`
+- [x] Build it: `/develop stack & architecture`
   - [x] Move the current code into workspaces, with every command and test still working
   - [x] Prove a demo shop scan on Linux in GitHub Actions, with Chrome's sandbox on
   - [x] Prove the address guard blocks internal addresses, on a laptop and on Linux
-  - [ ] Run the empty app locally, reading from Neon
+  - [x] Run the empty app locally, reading from Neon
 - [ ] Verify it: `/check verify stack & architecture`
 - [ ] Test it: `/test stack & architecture`
 - [ ] Review it: `/check review`

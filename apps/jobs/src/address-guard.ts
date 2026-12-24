@@ -46,6 +46,7 @@ export async function startAddressGuard(options: GuardOptions = {}): Promise<{ u
   const testTargets = new Set(options.localTestTargets);
   const log = options.log ?? (() => {});
   const sockets = new Set<Duplex>();
+  let closed = false;
   const track = <T extends Duplex>(socket: T): T => {
     sockets.add(socket);
     socket.once('close', () => sockets.delete(socket));
@@ -58,6 +59,7 @@ export async function startAddressGuard(options: GuardOptions = {}): Promise<{ u
     const isTest = testTargets.has(`${host}:${port}`);
     if (!isTest && port !== 80 && port !== 443) throw new Refused(`port ${port} is not allowed`);
     const addresses = isIP(host) ? [{ address: host, family: isIP(host) }] : await resolve(host);
+    if (closed) throw new Error('the guard is closed');
     if (!addresses.length) throw new Error(`${host} has no address`);
     const hidden = isTest ? undefined : addresses.find((a) => !isPublicAddress(a.address));
     if (hidden) throw new Refused(`${host} points to ${hidden.address}, which is not a public address`);
@@ -85,26 +87,34 @@ export async function startAddressGuard(options: GuardOptions = {}): Promise<{ u
     let url: URL;
     try { url = new URL(req.url ?? ''); } catch { res.writeHead(400).end(); return; }
     if (url.protocol !== 'http:') { res.writeHead(400).end(); return; }
+    /** Safe to call more than once, whatever the other server does. */
+    const giveUp = (error: unknown): void => {
+      if (res.destroyed || res.writableEnded) return;
+      if (res.headersSent) res.destroy(); else res.writeHead(explain(url.host, error)).end();
+    };
     try {
       const socket = await open(url.hostname, Number(url.port || 80));
       if (res.destroyed) { socket.destroy(); return; }
+      res.once('close', () => socket.destroy());
+      // The last safety net: a connection that ends without any answer must not leave the browser waiting.
+      socket.once('close', () => { if (!res.headersSent) giveUp(new Error('closed without an answer')); });
       const upstream = httpRequest({
-        method: req.method, path: url.pathname + url.search, headers: { ...forwardable(req), host: url.host },
+        method: req.method, path: url.pathname + url.search, headers: { ...forwardable(req), ...framing(req), host: url.host },
         createConnection: () => socket,
       });
       upstream.once('response', (answer) => {
-        res.writeHead(answer.statusCode ?? 502, forwardable(answer));
-        answer.pipe(res);
-        answer.once('error', () => res.destroy());
+        answer.on('error', () => res.destroy());
+        try {
+          const status = answer.statusCode ?? 0;
+          if (status < 200) throw new Error(`answered with status ${status}`); // nobody asked to switch protocols
+          res.writeHead(status, forwardable(answer));
+          answer.pipe(res);
+        } catch (error) { giveUp(error); socket.destroy(); }
       });
-      upstream.once('error', (error) => {
-        if (res.headersSent) res.destroy(); else res.writeHead(explain(url.host, error)).end();
-      });
-      res.once('close', () => socket.destroy());
+      upstream.on('upgrade', () => { giveUp(new Error('tried to switch protocols')); socket.destroy(); });
+      upstream.on('error', giveUp);
       req.pipe(upstream);
-    } catch (error) {
-      res.writeHead(explain(url.host, error)).end();
-    }
+    } catch (error) { giveUp(error); }
   });
 
   server.on('connection', track);
@@ -130,8 +140,14 @@ export async function startAddressGuard(options: GuardOptions = {}): Promise<{ u
   await new Promise<void>((done, fail) => { server.once('error', fail); server.listen(0, '127.0.0.1', done); });
   return {
     url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
-    close: () => new Promise((done) => { server.close(() => done()); for (const socket of sockets) socket.destroy(); }),
+    close: () => new Promise((done) => { closed = true; server.close(() => done()); for (const socket of sockets) socket.destroy(); }),
   };
+}
+
+/** How long the body is. Without this the other server could read a body as a second request. */
+function framing({ headers }: IncomingMessage): Record<string, string> {
+  if (headers['transfer-encoding']) return { 'transfer-encoding': 'chunked' };
+  return headers['content-length'] ? { 'content-length': headers['content-length'] } : {};
 }
 
 /** Headers that belong to the whole route, without the ones meant only for the next stop. */

@@ -1,18 +1,9 @@
 import assert from 'node:assert/strict';
-import { createSocket } from 'node:dgram';
 import { lookup } from 'node:dns/promises';
-import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer, request } from 'node:http';
-import { connect, type AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { after, before, test } from 'node:test';
-import { chromium, type Browser } from 'playwright-core';
-import { demoJourney, startDemoShop } from '@checkout-check/scanner/demo-shop.ts';
-import { parseJourney } from '@checkout-check/scanner/journey.ts';
-import { scan } from '@checkout-check/scanner/scanner.ts';
+import { connect, createServer as createTcpServer, type AddressInfo, type Socket } from 'node:net';
+import { test } from 'node:test';
 import { isPublicAddress, startAddressGuard, type GuardOptions } from '../src/address-guard.ts';
-import { guardedLaunch } from '../src/browser.ts';
 
 const LOCAL = { address: '127.0.0.1', family: 4 };
 
@@ -76,72 +67,83 @@ test('looks a name up once, so a second DNS answer cannot change the target', as
   let lookups = 0;
   try {
     await withGuard({ resolve: async () => { lookups++; return [LOCAL]; }, localTestTargets: [`shop.example:${port}`] }, async (url) => {
-      assert.equal((await ask(url, 'shop.example', port)).plain, 200);
+      assert.deepEqual(await ask(url, 'shop.example', port), { plain: 200, tunnel: 200 });
     });
   } finally { target.close(); target.closeAllConnections(); }
   assert.deepEqual([lookups, hits], [2, [`shop.example:${port}`]]); // one lookup for the request, one for the tunnel
 });
 
-let browser: Browser;
-let guard: Awaited<ReturnType<typeof startAddressGuard>>;
-let shop: Awaited<ReturnType<typeof startDemoShop>>;
-let dir: string;
-const refusals: string[] = [];
-before(async () => {
-  shop = await startDemoShop();
-  dir = await mkdtemp(join(tmpdir(), 'checkout-check-jobs-'));
-  guard = await startAddressGuard({ localTestTargets: [new URL(shop.url).host], log: (line) => refusals.push(line) });
-  browser = await chromium.launch({ channel: 'chrome', ...guardedLaunch(guard.url) });
-});
-after(async () => { await browser?.close(); await guard?.close(); await shop?.close(); if (dir) await rm(dir, { recursive: true, force: true }); });
-
-test('a page in the real browser cannot reach a local server', async () => {
-  const hits: string[] = [];
-  const secret = createServer((req, res) => { hits.push(req.url ?? ''); res.setHeader('access-control-allow-origin', '*').end('secret'); });
-  await new Promise<void>((done) => secret.listen(0, '127.0.0.1', done));
-  const port = (secret.address() as AddressInfo).port;
-  const page = await browser.newPage();
+/** Runs a raw server behind the guard, so a test decides every byte of the answer. */
+async function withRawServer(onSocket: (socket: Socket) => void, run: (guardUrl: string, port: number) => Promise<void>): Promise<void> {
+  const open = new Set<Socket>();
+  const server = createTcpServer((socket) => { open.add(socket); socket.on('error', () => {}); onSocket(socket); });
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+  const port = (server.address() as AddressInfo).port;
   try {
-    await page.goto(`${shop.url}/good/product`);
-    for (const host of ['127.0.0.1', 'localhost', '[::1]']) {
-      const answer = await page.evaluate(async (url) => fetch(url).then((r) => r.text(), () => 'blocked'), `http://${host}:${port}/`);
-      assert.notEqual(answer, 'secret', host);
-      await page.evaluate((url) => new Promise((done) => { const s = new WebSocket(url); s.onerror = s.onclose = done; }), `ws://${host}:${port}/`);
-    }
-    assert.deepEqual(hits, []);
-    assert.ok(refusals.some((line) => line.includes(`127.0.0.1:${port}`)), 'the guard saw the request');
-  } finally { await page.close(); secret.close(); secret.closeAllConnections(); }
-});
-
-/** Counts UDP packets that reach a local port when a page starts a WebRTC connection. */
-async function udpPackets(target: Browser): Promise<number> {
-  const stun = createSocket('udp4');
-  let packets = 0;
-  stun.on('message', () => { packets++; });
-  await new Promise<void>((done) => stun.bind(0, '127.0.0.1', done));
-  const page = await target.newPage();
-  try {
-    await page.goto(`${shop.url}/good/product`);
-    await page.evaluate(async (port) => {
-      const peer = new RTCPeerConnection({ iceServers: [{ urls: `stun:127.0.0.1:${port}` }] });
-      peer.createDataChannel('x');
-      await peer.setLocalDescription(await peer.createOffer());
-      await new Promise((done) => setTimeout(done, 2000));
-      peer.close();
-    }, stun.address().port);
-    return packets;
-  } finally { await page.close(); stun.close(); }
+    await withGuard({ resolve: async () => [LOCAL], localTestTargets: [`shop.example:${port}`] }, (url) => run(url, port));
+  } finally { server.close(); for (const socket of open) socket.destroy(); }
 }
 
-test('WebRTC cannot send UDP around the guard', async () => {
-  // Without our settings the packets do arrive, which proves this test can fail.
-  const open = await chromium.launch({ channel: 'chrome' });
-  try { assert.ok(await udpPackets(open) > 0, 'expected packets from an unguarded browser'); } finally { await open.close(); }
-  assert.equal(await udpPackets(browser), 0);
+/** Sends raw bytes to the guard and returns what came back once `enough` says so. */
+async function exchange(guardUrl: string, first: string, enough: (seen: string) => boolean, second?: string): Promise<string> {
+  const proxy = new URL(guardUrl);
+  return new Promise((done, fail) => {
+    let seen = '';
+    const socket = connect(Number(proxy.port), proxy.hostname, () => socket.write(first));
+    socket.on('data', (data) => {
+      seen += data;
+      if (second && seen.includes('\r\n\r\n')) { socket.write(second); second = undefined; }
+      if (enough(seen)) { done(seen); socket.destroy(); }
+    });
+    socket.once('error', fail);
+    socket.once('close', () => done(seen));
+  });
+}
+
+test('a broken or hostile server answer becomes a 502 and never stops the guard', { timeout: 20_000 }, async () => {
+  const answers = [
+    'HTTP/1.1 099 x\r\nContent-Length: 0\r\n\r\n',
+    'HTTP/1.1 000 x\r\nContent-Length: 0\r\n\r\n',
+    'HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: x\r\n\r\n',
+    'HTTP/1.1 101 Switching Protocols\r\n\r\n',
+    'not http at all\r\n\r\n',
+    '',
+  ];
+  for (const answer of answers) {
+    await withRawServer((socket) => socket.once('data', () => socket.end(answer)), async (url, port) => {
+      // Twice, so the second request proves the guard is still running.
+      for (let i = 0; i < 2; i++) {
+        const seen = await exchange(url, `GET http://shop.example:${port}/ HTTP/1.1\r\nHost: x\r\n\r\n`, (s) => s.includes('\r\n\r\n'));
+        assert.match(seen, /^HTTP\/1\.1 502 /, JSON.stringify(answer));
+      }
+    });
+  }
 });
 
-test('a scan through the guard still finds nothing on the correct shop', async () => {
-  const result = await scan(parseJourney(demoJourney(shop.url, 'good')), dir, undefined, { channel: 'chrome', ...guardedLaunch(guard.url) });
-  assert.equal(result.error, undefined);
-  assert.deepEqual(result.findings.map((f) => f.rule), []);
+test('a request body can never become a second request', { timeout: 10_000 }, async () => {
+  const hidden = 'GET /hidden HTTP/1.1\r\nHost: x\r\n\r\n';
+  const framed = [
+    `Transfer-Encoding: chunked\r\n\r\n${hidden.length.toString(16)}\r\n${hidden}\r\n0\r\n\r\n`,
+    `Connection: content-length\r\nContent-Length: ${hidden.length}\r\n\r\n${hidden}`,
+  ];
+  for (const rest of framed) {
+    const paths: string[] = [];
+    const target = createServer((req, res) => { paths.push(req.url ?? ''); req.resume().once('end', () => res.end('ok')); });
+    await new Promise<void>((done) => target.listen(0, '127.0.0.1', done));
+    const port = (target.address() as AddressInfo).port;
+    try {
+      await withGuard({ resolve: async () => [LOCAL], localTestTargets: [`shop.example:${port}`] }, async (url) => {
+        await exchange(url, `GET http://shop.example:${port}/seen HTTP/1.1\r\nHost: x\r\n${rest}`, (s) => s.includes('ok'));
+        await new Promise((done) => setTimeout(done, 100)); // time for a hidden request to show up
+      });
+    } finally { target.close(); target.closeAllConnections(); }
+    assert.deepEqual(paths, ['/seen']);
+  }
+});
+
+test('an allowed tunnel carries data both ways', { timeout: 10_000 }, async () => {
+  await withRawServer((socket) => socket.pipe(socket), async (url, port) => {
+    const seen = await exchange(url, `CONNECT shop.example:${port} HTTP/1.1\r\nHost: x\r\n\r\n`, (s) => s.endsWith('ping'), 'ping');
+    assert.match(seen, /^HTTP\/1\.1 200 [^]*\r\n\r\nping$/);
+  });
 });

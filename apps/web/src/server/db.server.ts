@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import { z } from 'zod';
@@ -15,4 +16,16 @@ export function db(): NodePgDatabase {
   // Neon closes idle connections when it goes to sleep. Without this listener that would stop the app.
   pool.on('error', (error) => console.error('Idle database connection closed:', error.message));
   return database = drizzle(pool);
+}
+
+export async function checkDatabase(): Promise<'connected' | 'unavailable'> {
+  try {
+    await db().execute(sql`select 1`);
+    return 'connected';
+  } catch (error) {
+    // Drizzle puts the real reason in "cause". The visitor only sees that it failed.
+    const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error;
+    console.error('Database check failed:', cause instanceof Error ? cause.message : 'unknown error');
+    return 'unavailable';
+  }
 }

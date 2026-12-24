@@ -69,9 +69,9 @@ Choose what the web app, the database, sign in, the scan server and payments run
   - [x] Prove a demo shop scan on Linux in GitHub Actions, with Chrome's sandbox on
   - [x] Prove the address guard blocks internal addresses, on a laptop and on Linux
   - [x] Run the empty app locally, reading from Neon
-- [ ] Verify it: `/check verify stack & architecture`
+- [x] Verify it: `/check verify stack & architecture`
 - [ ] Test it: `/test stack & architecture`
-- [ ] Review it: `/check review`
+- [x] Review it: `/check review` ([findings](../reviews/2026-12-24-feat-stack-and-architecture.md))
 - [ ] Document it: `/document`
 
 spec [0001](../specs/0001-stack-and-architecture/index.md) · code in `packages/scanner/`, `apps/jobs/`, `apps/web/`

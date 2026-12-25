@@ -144,6 +144,6 @@ test('a request body can never become a second request', { timeout: 10_000 }, as
 test('an allowed tunnel carries data both ways', { timeout: 10_000 }, async () => {
   await withRawServer((socket) => socket.pipe(socket), async (url, port) => {
     const seen = await exchange(url, `CONNECT shop.example:${port} HTTP/1.1\r\nHost: x\r\n\r\n`, (s) => s.endsWith('ping'), 'ping');
-    assert.match(seen, /^HTTP\/1\.1 200 [^]*\r\n\r\nping$/);
+    assert.match(seen, /^HTTP\/1\.1 200 [\s\S]*\r\n\r\nping$/);
   });
 });

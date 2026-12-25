@@ -1,7 +1,7 @@
 import type { Finding, ScanResult, Severity } from './types.ts';
 
 const esc = (value: string): string =>
-  value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? '');
 
 const SEVERITY: Record<Severity, string> = { critical: 'Blokkade', serious: 'Ernstig', moderate: 'Matig', minor: 'Gering' };
 const ORDER: Severity[] = ['critical', 'serious', 'moderate', 'minor'];

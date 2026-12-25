@@ -24,8 +24,8 @@ export function installHelpers(): void {
     const parts: string[] = [];
     let node: Element | null = el;
     while (node && node !== document.documentElement && parts.length < 5) {
-      if (node.id && document.querySelectorAll('#' + CSS.escape(node.id)).length === 1) {
-        parts.unshift('#' + CSS.escape(node.id));
+      if (node.id && document.querySelectorAll(`#${CSS.escape(node.id)}`).length === 1) {
+        parts.unshift(`#${CSS.escape(node.id)}`);
         break;
       }
       const tag = node.tagName;

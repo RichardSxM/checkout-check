@@ -8,6 +8,7 @@ Tests the accessibility of a Dutch webshop's order process in a real browser and
 - **Framework**: TanStack Start with React in `apps/web`, none in the scanner and jobs
 - **Key dependencies**: `playwright-core`, `axe-core`, Drizzle with `pg` on Neon Postgres, Zod
 - **Package manager**: pnpm, with workspaces
+- **Lint and format**: Biome, settings in `biome.json`
 - **Decided but not built yet**: see [spec 0001](docs/specs/0001-stack-and-architecture/index.md)
 
 ## Build approach
@@ -22,6 +23,8 @@ pnpm demo                        # scan the built in broken shop
 pnpm scan <journey.json> [out]   # scan a shop, writes to reports/
 pnpm test                        # unit and browser tests, needs Chrome
 pnpm typecheck
+pnpm lint                        # Biome: lint, formatting and import order
+pnpm format                      # fix what Biome can fix safely
 pnpm dev                         # the web app on localhost:3000, needs apps/web/.env
 pnpm build
 ```

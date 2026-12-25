@@ -121,10 +121,10 @@ export async function startAddressGuard(options: GuardOptions = {}): Promise<{ u
   server.on('connect', async (req: IncomingMessage, client: Duplex, head: Buffer) => {
     client.on('error', () => client.destroy());
     const target = req.url ?? '';
-    const match = /^(\[[0-9a-f:.]+\]|[^:[\]/@\s]+):(\d{1,5})$/i.exec(target);
-    if (!match) { client.end('HTTP/1.1 400 Bad Request\r\n\r\n'); return; }
+    const [, host, port] = /^(\[[0-9a-f:.]+\]|[^:[\]/@\s]+):(\d{1,5})$/i.exec(target) ?? [];
+    if (!host || !port) { client.end('HTTP/1.1 400 Bad Request\r\n\r\n'); return; }
     try {
-      const upstream = await open(match[1]!, Number(match[2]));
+      const upstream = await open(host, Number(port));
       upstream.on('error', () => client.destroy());
       upstream.once('close', () => client.destroy());
       client.once('close', () => upstream.destroy());

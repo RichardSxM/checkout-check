@@ -8,7 +8,7 @@ Needs Node 24+, pnpm and Google Chrome.
 pnpm install
 pnpm demo                          # scan the built-in broken shop
 pnpm scan journeys/example.json    # scan the shop described in a journey file
-pnpm test && pnpm typecheck
+pnpm test && pnpm typecheck && pnpm lint
 ```
 
 The web app is in `apps/web`. Copy `apps/web/.env.example` to `apps/web/.env`, fill in the database address and run `pnpm dev`.

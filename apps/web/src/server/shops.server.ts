@@ -1,10 +1,13 @@
 import { and, desc, eq, isNull, lt } from 'drizzle-orm';
 import { z } from 'zod';
-import { type Actor, Cursor, PAGE_SIZE, page, Refused, type Transaction, withAgency } from './agency.server.ts';
+import { type Actor, Cursor, Id, PAGE_SIZE, page, Refused, withAgency } from './agency.server.ts';
+import { endPermission } from './permissions.server.ts';
 import { PLATFORMS, shops } from './schema/agency.ts';
+import { lockActiveShop, stopScans } from './shop-guard.server.ts';
 
 const Name = z.string().trim().min(1).max(200);
 const NewShop = z.object({ name: Name, address: z.string().trim().max(2000), platform: z.enum(PLATFORMS).optional() });
+const ChangedShop = NewShop.partial().extend({ shopId: Id, platform: z.enum(PLATFORMS).nullable().optional() });
 
 /** Keeps only scheme, host and port, so the same shop is always written the same way. */
 function toBaseUrl(address: string): string {
@@ -22,6 +25,22 @@ export async function createShop(actor: Actor, input: z.input<typeof NewShop>) {
   });
 }
 
+/** Another address is another site, so the permission for the old one ends and its scans stop. */
+export async function updateShop(actor: Actor, input: z.input<typeof ChangedShop>) {
+  const { shopId, name, address, platform } = ChangedShop.parse(input);
+  const baseUrl = address === undefined ? undefined : toBaseUrl(address);
+  return withAgency(actor, async (visit) => {
+    const shop = await lockActiveShop(visit.tx, shopId);
+    const values = { name: name ?? shop.name, baseUrl: baseUrl ?? shop.baseUrl, platform };
+    const [updated] = await visit.tx.update(shops).set(values).where(eq(shops.id, shopId)).returning();
+    if (updated.baseUrl !== shop.baseUrl) {
+      await endPermission(visit, shopId, 'address-changed');
+      await stopScans(visit.tx, shopId, 'address-changed');
+    }
+    return updated;
+  });
+}
+
 export async function listShops(actor: Actor, input: { cursor?: string } = {}) {
   const cursor = Cursor.parse(input.cursor);
   return withAgency(actor, async ({ tx }) =>
@@ -34,30 +53,4 @@ export async function listShops(actor: Actor, input: { cursor?: string } = {}) {
         .limit(PAGE_SIZE + 1),
     ),
   );
-}
-
-/** A shop that still counts. An archived one is treated as if it is not there. */
-export async function findShop(tx: Transaction, shopId: string) {
-  const [shop] = await tx
-    .select()
-    .from(shops)
-    .where(and(eq(shops.id, shopId), isNull(shops.archivedAt)));
-  if (!shop) throw new Refused('not-found');
-  return shop;
-}
-
-/**
- * Everything that decides whether a scan may run takes this lock first, and always after the agency's.
- * So a withdrawal and a new scan wait for each other and cannot miss each other.
- */
-export async function lockShop(tx: Transaction, shopId: string) {
-  const [shop] = await tx.select().from(shops).where(eq(shops.id, shopId)).for('no key update');
-  if (!shop) throw new Refused('not-found');
-  return shop;
-}
-
-export async function lockActiveShop(tx: Transaction, shopId: string) {
-  const shop = await lockShop(tx, shopId);
-  if (shop.archivedAt) throw new Refused('archived');
-  return shop;
 }

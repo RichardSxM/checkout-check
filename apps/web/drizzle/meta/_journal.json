@@ -36,6 +36,20 @@
       "when": 1798235841641,
       "tag": "0004_permission_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798236049529,
+      "tag": "0005_scans_and_results",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798236050552,
+      "tag": "0006_enter_scan",
+      "breakpoints": true
     }
   ]
 }

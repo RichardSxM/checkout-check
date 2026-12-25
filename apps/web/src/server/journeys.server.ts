@@ -3,7 +3,7 @@ import { and, desc, eq, isNull, lt, max } from 'drizzle-orm';
 import { z } from 'zod';
 import { type Actor, Cursor, Id, PAGE_SIZE, page, Refused, type Transaction, withAgency } from './agency.server.ts';
 import { journeys, journeyVersions } from './schema/journeys.ts';
-import { findShop, lockActiveShop } from './shops.server.ts';
+import { findShop, lockActiveShop } from './shop-guard.server.ts';
 
 const NewVersion = z.object({
   shopId: Id,

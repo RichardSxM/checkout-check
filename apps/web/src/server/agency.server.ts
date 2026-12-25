@@ -16,7 +16,11 @@ export type RefusalCode =
   | 'nothing-to-withdraw'
   | 'name-in-use'
   | 'invalid-steps'
-  | 'double-checkpoint';
+  | 'double-checkpoint'
+  | 'blocked'
+  | 'permission-needed'
+  | 'not-queued'
+  | 'not-running';
 
 /** The app understood the request and says no. The code tells a screen which message to show. */
 export class Refused extends Error {

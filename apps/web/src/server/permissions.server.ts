@@ -2,7 +2,7 @@ import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { type Actor, Id, Refused, type Transaction, type Visit, withAgency } from './agency.server.ts';
 import { type END_REASONS, PERMISSION_KINDS, permissions } from './schema/agency.ts';
-import { findShop, lockActiveShop } from './shops.server.ts';
+import { findShop, lockActiveShop, stopScans } from './shop-guard.server.ts';
 
 const NewPermission = z.object({
   shopId: Id,
@@ -85,6 +85,7 @@ export async function withdrawPermission(actor: Actor, input: { shopId: string }
   return withAgency(actor, async (visit) => {
     await lockActiveShop(visit.tx, shopId);
     if (!(await endPermission(visit, shopId, 'withdrawn'))) throw new Refused('nothing-to-withdraw');
+    await stopScans(visit.tx, shopId, 'permission-withdrawn');
     return newestPermission(visit.tx, shopId);
   });
 }

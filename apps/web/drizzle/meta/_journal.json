@@ -22,6 +22,20 @@
       "when": 1798235350204,
       "tag": "0002_enter_agency",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798235836684,
+      "tag": "0003_permissions_and_journeys",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798235841641,
+      "tag": "0004_permission_rules",
+      "breakpoints": true
     }
   ]
 }

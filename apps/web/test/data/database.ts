@@ -1,17 +1,23 @@
+import { after } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
-import type { Actor, Database } from '../src/server/agency.server.ts';
-import * as auth from '../src/server/schema/auth.ts';
+import type { Actor, Database } from '../../src/server/agency.server.ts';
+import { operators } from '../../src/server/schema/agency.ts';
+import * as auth from '../../src/server/schema/auth.ts';
+
+export const refused = (code: string) => ({ name: 'Refused', code });
+/** The database itself says no. Drizzle puts the reason in "cause". */
+export const denied = (reason: RegExp) => (error: Error) => reason.test(String((error.cause as Error)?.message));
 
 /**
  * A real Postgres inside the test, with our own migrations. Its standard user skips all row rules,
  * so everything runs as the app role, except what goes through `asOwner`.
  */
-export async function startDatabase() {
+async function startDatabase() {
   const client = new PGlite();
   const db: Database = drizzle(client);
-  await migrate(drizzle(client), { migrationsFolder: new URL('../drizzle', import.meta.url).pathname });
+  await migrate(drizzle(client), { migrationsFolder: new URL('../../drizzle', import.meta.url).pathname });
   await client.exec('set role checkout_app');
 
   async function asOwner<T>(work: (db: Database) => Promise<T>): Promise<T> {
@@ -44,5 +50,10 @@ export async function startDatabase() {
       return { id, owner: as(owner.id), member: as(member.id) };
     });
   }
-  return { client, db, asOwner, agency, close: () => client.close() };
+  const makeOperator = (userId: string) => asOwner((db) => db.insert(operators).values({ userId }));
+  return { client, db, asOwner, agency, makeOperator, close: () => client.close() };
 }
+
+/** One database for all tests in a run, because starting it takes seconds. Each test makes its own agencies. */
+export const t = await startDatabase();
+after(() => t.close());

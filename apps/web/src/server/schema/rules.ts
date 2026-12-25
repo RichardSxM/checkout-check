@@ -19,3 +19,17 @@ export const onlyOwnAgency = (table: string, agencyId: AnyPgColumn) =>
     to: appRole,
     using: sql`${agencyId} = nullif(current_setting('app.agency_id', true), '')::uuid`,
   });
+
+/** Only operators may add and change these. Restrictive, so it comes on top of the rule above. */
+export const onlyOperatorsWrite = (table: string) =>
+  (['insert', 'update'] as const).map((action) =>
+    pgPolicy(`${table}_operator_${action}`, {
+      as: 'restrictive',
+      for: action,
+      to: appRole,
+      [action === 'insert' ? 'withCheck' : 'using']: sql`current_setting('app.is_operator', true) = 'true'`,
+    }),
+  );
+
+/** The values a text column may hold, for a check. */
+export const oneOf = (values: readonly string[]) => sql.raw(`(${values.map((value) => `'${value}'`).join(', ')})`);

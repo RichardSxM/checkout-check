@@ -1,0 +1,4 @@
+// Together in one process, so they share one database. Each file also runs on its own.
+import './data/agencies.test.ts';
+import './data/permissions.test.ts';
+import './data/journeys.test.ts';

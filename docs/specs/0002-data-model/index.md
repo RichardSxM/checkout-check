@@ -263,8 +263,8 @@ Tracer Bullet: first one thin path through every layer, then widen it.
 1. [x] Add `better-auth`, `drizzle-kit` and `@electric-sql/pglite` (tests only), the generated sign in tables, `operators` and the access log, and the first migration with the app role, verified in PGlite, satisfies **AC-3**, **AC-4**, **AC-19**
 2. [x] Add `shops` with its rules, `enter_agency`, `withAgency`, `createShop` and `listShops`, with the first test that agencies stay apart, satisfies **AC-1**, **AC-2**, **AC-4**, **AC-5**, **AC-6**, **AC-19**
 3. [x] Add the `db:` commands except `db:purge`, migrate Neon's development branch, move the app to the app role, and prove it with `pnpm db:check`. The home page must still say "verbonden", satisfies **AC-1**, **AC-3**
-4. Add permissions, the permission state and `getPermissions`, satisfies **AC-7**, **AC-8**, **AC-9**
-5. Add journeys, versions, `saveJourney` and `listJourneys`, satisfies **AC-12**, **AC-13**
+4. [x] Add permissions, the permission state and `getPermissions`, satisfies **AC-7**, **AC-8**, **AC-9**
+5. [x] Add journeys, versions, `saveJourney` and `listJourneys`, satisfies **AC-12**, **AC-13**
 6. Add scans, `requestScan`, `startScan` and `updateShop`, with stopping on withdrawal and address change, satisfies **AC-8**, **AC-9**, **AC-10**, **AC-11**, **AC-13**, **AC-14**
 7. Add checkpoints, findings, `saveScanResult`, `listScans` and `getScan`, and save a real demo shop scan, satisfies **AC-13**, **AC-15**
 8. Add archive, close and restore with their lists, stopping scans on both, the purge with `db:purge`, deleting a person and the last owner rule, satisfies **AC-9**, **AC-10**, **AC-16**, **AC-17**, **AC-18**

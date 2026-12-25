@@ -5,7 +5,18 @@ import { z } from 'zod';
 export type Database = PgDatabase<PgQueryResultHKT, Record<string, unknown>>;
 export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
-export type RefusalCode = 'no-access' | 'not-found' | 'address-in-use' | 'invalid-address';
+export type RefusalCode =
+  | 'no-access'
+  | 'not-found'
+  | 'address-in-use'
+  | 'invalid-address'
+  | 'archived'
+  | 'date-in-future'
+  | 'end-date-in-past'
+  | 'nothing-to-withdraw'
+  | 'name-in-use'
+  | 'invalid-steps'
+  | 'double-checkpoint';
 
 /** The app understood the request and says no. The code tells a screen which message to show. */
 export class Refused extends Error {
@@ -20,6 +31,7 @@ export class Refused extends Error {
 /** Limits in the database that a person can run into. */
 const LIMITS: Record<string, RefusalCode> = {
   shops_active_address: 'address-in-use',
+  journeys_active_name: 'name-in-use',
 };
 const DEADLOCK = '40P01';
 

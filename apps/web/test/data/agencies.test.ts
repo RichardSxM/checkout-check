@@ -1,23 +1,14 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { after, before, test } from 'node:test';
+import { test } from 'node:test';
 import { eq, sql } from 'drizzle-orm';
-import { withAgency } from '../src/server/agency.server.ts';
-import { createAuth } from '../src/server/auth.server.ts';
-import { operatorAccessLog, operators, shops } from '../src/server/schema/agency.ts';
-import { member, organization, user } from '../src/server/schema/auth.ts';
-import { createShop, listShops } from '../src/server/shops.server.ts';
-import { startDatabase } from './database.ts';
+import { withAgency } from '../../src/server/agency.server.ts';
+import { createAuth } from '../../src/server/auth.server.ts';
+import { operatorAccessLog, operators, shops } from '../../src/server/schema/agency.ts';
+import { member, organization, user } from '../../src/server/schema/auth.ts';
+import { createShop, listShops } from '../../src/server/shops.server.ts';
+import { denied, refused, t } from './database.ts';
 
-let t: Awaited<ReturnType<typeof startDatabase>>;
-before(async () => {
-  t = await startDatabase();
-});
-after(() => t.close());
-
-const refused = (code: string) => ({ name: 'Refused', code });
-/** The database itself says no. Drizzle puts the reason in "cause". */
-const denied = (reason: RegExp) => (error: Error) => reason.test(String((error.cause as Error)?.message));
 const shop = { name: 'Theepotten', address: 'https://shop.test' };
 
 test('AC-1, AC-5: agencies with the same web address never see each other', async () => {
@@ -109,7 +100,7 @@ test('AC-19: an operator can open any open agency, and the visit stays on record
   const a = await t.agency();
   const operator = { ...(await t.agency()).member, agencyId: a.id };
   await assert.rejects(listShops(operator), refused('no-access'));
-  await t.asOwner((db) => db.insert(operators).values({ userId: operator.userId }));
+  await t.makeOperator(operator.userId);
 
   await assert.rejects(
     withAgency(operator, async (visit) => {

@@ -15,7 +15,8 @@ export function db(): NodePgDatabase {
   const pool = new pg.Pool({ connectionString: env.data.DATABASE_URL, max: 5, connectionTimeoutMillis: 10_000 });
   // Neon closes idle connections when it goes to sleep. Without this listener that would stop the app.
   pool.on('error', (error) => console.error('Idle database connection closed:', error.message));
-  return database = drizzle(pool);
+  database = drizzle(pool);
+  return database;
 }
 
 export async function checkDatabase(): Promise<'connected' | 'unavailable'> {

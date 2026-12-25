@@ -1,7 +1,7 @@
 # 0001. Stack and architecture for the web app and online scans
 
 **Date**: 2026-12-22
-**Status**: In Progress
+**Status**: Accepted
 **Decision accepted**: 2026-12-22
 
 ## Summary
@@ -238,6 +238,6 @@ If the first or second test fails, Cloudflare Browser Run is the next option to 
 - [ ] Decide the launch address with feature 18.
 - [ ] Confirm on Neon that the backup role can be allowed to bypass the agency rules, before feature 19 builds backups.
 - [ ] Add a test environment before the first paying agency.
-- [ ] Add the installed skills to the `## Agent skills` section of `AGENTS.md`, and note there that MCP servers (Neon, Cloud Run, Sentry, Stripe) were declined for now.
-- [ ] Install the `react-email` skill (`resend/react-email`). You chose it, but the download failed twice.
+- [x] Add the installed skills to the `## Agent skills` section of `AGENTS.md`, and note there that MCP servers (Neon, Cloud Run, Sentry, Stripe) were declined for now.
+- [x] Install the `react-email` skill (`resend/react-email`).
 - [ ] Try restoring a backup once, in feature 19.

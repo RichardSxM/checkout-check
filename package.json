@@ -12,10 +12,13 @@
     "demo": "node packages/scanner/src/demo.ts",
     "test": "node --test packages/*/test/*.test.ts apps/*/test/*.test.ts",
     "typecheck": "pnpm -r typecheck",
+    "lint": "biome check --error-on-warnings",
+    "format": "biome check --write",
     "dev": "pnpm --filter @checkout-check/web dev",
     "build": "pnpm --filter @checkout-check/web build"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@types/node": "^24.19.5",
     "typescript": "^7.1.2"
   }

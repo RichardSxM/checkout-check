@@ -24,8 +24,14 @@ async function runStep(page: Page, step: Step, journey: Journey, outDir: string,
       const target = page.locator(step.selector);
       await target.waitFor({ state: 'visible' });
       await assertSafeClick(target, step.notFinal);
-      if (!step.expectStatus) { await target.click(); return settle(page); }
-      const element = await target.evaluate((el) => { window.__cc.watchStatus(); return window.__cc.describe(el); });
+      if (!step.expectStatus) {
+        await target.click();
+        return settle(page);
+      }
+      const element = await target.evaluate((el) => {
+        window.__cc.watchStatus();
+        return window.__cc.describe(el);
+      });
       const before = page.url();
       await target.click();
       await page.waitForTimeout(1500);
@@ -34,17 +40,30 @@ async function runStep(page: Page, step: Step, journey: Journey, outDir: string,
       }
       return settle(page);
     }
-    case 'fill': return page.locator(step.selector).fill(step.value);
-    case 'select': await page.locator(step.selector).selectOption(step.value); return;
-    case 'press': await page.keyboard.press(step.key); return page.waitForTimeout(200);
-    case 'waitFor': return page.locator(step.selector).waitFor({ state: 'visible' });
+    case 'fill':
+      return page.locator(step.selector).fill(step.value);
+    case 'select':
+      await page.locator(step.selector).selectOption(step.value);
+      return;
+    case 'press':
+      await page.keyboard.press(step.key);
+      return page.waitForTimeout(200);
+    case 'waitFor':
+      return page.locator(step.selector).waitFor({ state: 'visible' });
     case 'checkpoint': {
       const screenshot = `stap-${result.checkpoints.length + 1}.jpg`;
       await page.screenshot({ path: join(outDir, screenshot), type: 'jpeg', quality: 70 });
-      result.findings.push(...await axeCheck(page, step.name));
+      result.findings.push(...(await axeCheck(page, step.name)));
       const keyboard = await keyboardCheck(page, step.name);
-      result.findings.push(...keyboard.findings, ...await reflowCheck(page, step.name));
-      result.checkpoints.push({ name: step.name, url: page.url(), title: await page.title(), screenshot, tabStops: keyboard.tabStops, tabLimitReached: keyboard.limitReached });
+      result.findings.push(...keyboard.findings, ...(await reflowCheck(page, step.name)));
+      result.checkpoints.push({
+        name: step.name,
+        url: page.url(),
+        title: await page.title(),
+        screenshot,
+        tabStops: keyboard.tabStops,
+        tabLimitReached: keyboard.limitReached,
+      });
     }
   }
 }
@@ -52,21 +71,36 @@ async function runStep(page: Page, step: Step, journey: Journey, outDir: string,
 /** The default uses the installed Chrome, so there is no separate browser download. The scan server passes its own. */
 const INSTALLED_CHROME: LaunchOptions = { channel: 'chrome' };
 
-export async function scan(journey: Journey, outDir: string, log: (line: string) => void = () => {}, launch: LaunchOptions = INSTALLED_CHROME): Promise<ScanResult> {
+export async function scan(
+  journey: Journey,
+  outDir: string,
+  log: (line: string) => void = () => {},
+  launch: LaunchOptions = INSTALLED_CHROME,
+): Promise<ScanResult> {
   await mkdir(outDir, { recursive: true });
   const result: ScanResult = {
-    journey: journey.name, baseUrl: journey.baseUrl, startedAt: new Date().toISOString(),
-    completed: false, checkpoints: [], findings: [],
+    journey: journey.name,
+    baseUrl: journey.baseUrl,
+    startedAt: new Date().toISOString(),
+    completed: false,
+    checkpoints: [],
+    findings: [],
   };
   const browser = await chromium.launch(launch);
   try {
-    const context = await browser.newContext({ locale: 'nl-NL', viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    const context = await browser.newContext({
+      locale: 'nl-NL',
+      viewport: { width: 1280, height: 900 },
+      reducedMotion: 'reduce',
+    });
     await context.addInitScript(installHelpers);
     await blockPaymentPages(context);
     const page = await context.newPage();
     page.setDefaultTimeout(15_000);
     for (const [i, step] of journey.steps.entries()) {
-      log(`${i + 1}/${journey.steps.length} ${step.action} ${'name' in step ? step.name : 'selector' in step ? step.selector : 'path' in step ? step.path : ''}`);
+      log(
+        `${i + 1}/${journey.steps.length} ${step.action} ${'name' in step ? step.name : 'selector' in step ? step.selector : 'path' in step ? step.path : ''}`,
+      );
       try {
         await runStep(page, step, journey, outDir, result);
       } catch (error) {

@@ -12,7 +12,10 @@ try {
   await writeFile(join(out, 'findings.json'), JSON.stringify(result, null, 2));
   await writeFile(join(out, 'report.html'), renderReport(result));
   console.log(join(out, 'report.html'));
-  if (!result.completed) { console.error(result.error); process.exitCode = 1; }
+  if (!result.completed) {
+    console.error(result.error);
+    process.exitCode = 1;
+  }
 } finally {
   await shop.close();
 }

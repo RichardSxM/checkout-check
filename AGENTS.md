@@ -1,13 +1,15 @@
 # checkout-check
 
-Tests the accessibility of a Dutch webshop's order process in a real browser and writes a report in Dutch. See [README.md](README.md) for use and [docs/research.md](docs/research.md) for the market and legal background.
+Tests the accessibility of a Dutch webshop's order process in a real browser and writes a report in Dutch. A web app for agencies is being built around it. See [README.md](README.md) for use and [docs/research.md](docs/research.md) for the market and legal background.
 
 ## Stack
 
-- **Language / Runtime**: TypeScript run directly by Node 24+ (types are stripped, there is no build step)
-- **Framework**: none, a command line tool
-- **Key dependencies**: `playwright-core` driving the installed Google Chrome, `axe-core`, `@axe-core/playwright`
-- **Package manager**: pnpm
+- **Language / Runtime**: TypeScript on Node 24+. The scanner and jobs run directly (types are stripped), only the web app has a build step
+- **Framework**: TanStack Start with React in `apps/web`, none in the scanner and jobs
+- **Key dependencies**: `playwright-core`, `axe-core`, Drizzle with `pg` on Neon Postgres, Zod
+- **Package manager**: pnpm, with workspaces
+- **Lint and format**: Biome, settings in `biome.json`
+- **Decided but not built yet**: see [spec 0001](docs/specs/0001-stack-and-architecture/index.md)
 
 ## Build approach
 
@@ -21,13 +23,15 @@ pnpm demo                        # scan the built in broken shop
 pnpm scan <journey.json> [out]   # scan a shop, writes to reports/
 pnpm test                        # unit and browser tests, needs Chrome
 pnpm typecheck
+pnpm lint                        # Biome: lint, formatting and import order
+pnpm format                      # fix what Biome can fix safely
 pnpm dev                         # the web app on localhost:3000, needs apps/web/.env
 pnpm build
 ```
 
 ## Specs
 
-Stored in `docs/specs/`. Format: `docs/specs/NNNN-title.md`.
+Stored in `docs/specs/`. Format: `docs/specs/NNNN-title/index.md`.
 
 ## Rules
 
@@ -42,8 +46,24 @@ Stored in `docs/specs/`. Format: `docs/specs/NNNN-title.md`.
 - Imports end in `.ts`. Use only TypeScript that can be stripped: no enums, namespaces or parameter properties.
 - `installHelpers` in `packages/scanner/src/page-helpers.ts` runs inside the page, so it cannot use anything outside its own function.
 
+## Git
+
+- integration: on
+- branch prefix: feat/
+- commit: per-milestone
+- Merging into `main` is the owner's decision
+
+## Agent skills
+
+- [playwright-best-practices](.agents/skills/playwright-best-practices/): `currents-dev/playwright-best-practices-skill`, browser tests
+
+Other skills are listed in each workspace's `AGENTS.md`. When a skill disagrees with an `AGENTS.md`, `AGENTS.md` wins.
+Declined for now: MCP servers for Neon, Cloud Run, Sentry and Stripe.
+
 ## Context files
 
-<!-- Nested AGENTS.md files are listed here as they are created -->
+- [packages/scanner/AGENTS.md](packages/scanner/AGENTS.md) (the scanner, its safety rules and the Dutch report)
+- [apps/jobs/AGENTS.md](apps/jobs/AGENTS.md) (the address guard and the guarded browser)
+- [apps/web/AGENTS.md](apps/web/AGENTS.md) (the web app and its database connection)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

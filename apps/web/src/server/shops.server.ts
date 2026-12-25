@@ -1,9 +1,9 @@
-import { and, desc, eq, isNull, lt } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { type Actor, Cursor, Id, PAGE_SIZE, page, Refused, withAgency } from './agency.server.ts';
 import { endPermission } from './permissions.server.ts';
 import { PLATFORMS, shops } from './schema/agency.ts';
-import { lockActiveShop, stopScans } from './shop-guard.server.ts';
+import { lockActiveShop, lockShop, stopScans } from './shop-guard.server.ts';
 
 const Name = z.string().trim().min(1).max(200);
 const NewShop = z.object({ name: Name, address: z.string().trim().max(2000), platform: z.enum(PLATFORMS).optional() });
@@ -53,4 +53,49 @@ export async function listShops(actor: Actor, input: { cursor?: string } = {}) {
         .limit(PAGE_SIZE + 1),
     ),
   );
+}
+
+/** Only an owner. It disappears at once and can be restored for 30 days. */
+export async function archiveShop(actor: Actor, input: { shopId: string }) {
+  const shopId = Id.parse(input.shopId);
+  return withAgency(actor, async ({ tx, userId, role }) => {
+    if (role !== 'owner') throw new Refused('no-access');
+    await lockActiveShop(tx, shopId);
+    await stopScans(tx, shopId, 'shop-archived');
+    const values = { archivedAt: sql`now()`, archivedBy: userId };
+    const [shop] = await tx.update(shops).set(values).where(eq(shops.id, shopId)).returning();
+    return shop;
+  });
+}
+
+export async function restoreShop(actor: Actor, input: { shopId: string }) {
+  const shopId = Id.parse(input.shopId);
+  return withAgency(actor, async ({ tx, role, isOperator }) => {
+    if (role !== 'owner' && !isOperator) throw new Refused('no-access');
+    const { archivedAt } = await lockShop(tx, shopId);
+    if (!archivedAt) throw new Refused('not-archived');
+    const [shop] = await tx
+      .update(shops)
+      .set({ archivedAt: null, archivedBy: null })
+      .where(and(eq(shops.id, shopId), canBeRestored))
+      .returning();
+    if (!shop) throw new Refused('too-late');
+    return shop;
+  });
+}
+
+const canBeRestored = sql`now() < restore_until(${shops.archivedAt})`;
+const daysLeft = sql<number>`ceil(extract(epoch from restore_until(${shops.archivedAt}) - now()) / 86400)::integer`;
+
+export async function listArchivedShops(actor: Actor, input: { cursor?: string } = {}) {
+  const cursor = Cursor.parse(input.cursor);
+  return withAgency(actor, async ({ tx }) => {
+    const rows = await tx
+      .select({ shop: shops, daysLeft })
+      .from(shops)
+      .where(and(isNotNull(shops.archivedAt), canBeRestored, cursor ? lt(shops.id, cursor) : undefined))
+      .orderBy(desc(shops.id))
+      .limit(PAGE_SIZE + 1);
+    return page(rows.map((row) => ({ ...row.shop, daysLeft: row.daysLeft })));
+  });
 }

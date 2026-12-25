@@ -3,3 +3,4 @@ import './data/agencies.test.ts';
 import './data/permissions.test.ts';
 import './data/journeys.test.ts';
 import './data/scans.test.ts';
+import './data/leaving.test.ts';

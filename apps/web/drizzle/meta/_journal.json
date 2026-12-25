@@ -50,6 +50,13 @@
       "when": 1798236050552,
       "tag": "0006_enter_scan",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798236270833,
+      "tag": "0007_leaving",
+      "breakpoints": true
     }
   ]
 }

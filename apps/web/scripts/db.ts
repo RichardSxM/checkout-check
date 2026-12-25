@@ -68,7 +68,13 @@ async function addOperator() {
   console.log(added.rowCount ? 'This person is now an operator.' : 'No new operator: unknown address, or already one.');
 }
 
-const commands: Record<string, () => Promise<void>> = { migrate, setup, operator: addOperator, check };
+/** Until feature 7 does this every hour. */
+async function purge() {
+  const { rows } = await asOwner((client) => client.query('select * from purge_expired()'));
+  console.log(`Deleted for good: ${rows[0].agencies} agencies and ${rows[0].shops} shops.`);
+}
+
+const commands: Record<string, () => Promise<void>> = { migrate, setup, operator: addOperator, check, purge };
 
 try {
   const command = commands[positionals[0] ?? ''];

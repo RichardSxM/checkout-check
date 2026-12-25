@@ -20,7 +20,10 @@ export type RefusalCode =
   | 'blocked'
   | 'permission-needed'
   | 'not-queued'
-  | 'not-running';
+  | 'not-running'
+  | 'not-archived'
+  | 'too-late'
+  | 'last-owner';
 
 /** The app understood the request and says no. The code tells a screen which message to show. */
 export class Refused extends Error {
@@ -36,6 +39,7 @@ export class Refused extends Error {
 const LIMITS: Record<string, RefusalCode> = {
   shops_active_address: 'address-in-use',
   journeys_active_name: 'name-in-use',
+  agency_last_owner: 'last-owner',
 };
 const DEADLOCK = '40P01';
 
@@ -51,7 +55,7 @@ export async function transact<T>(database: Database, work: (tx: Transaction) =>
     } catch (error) {
       const cause = databaseError(error);
       if (cause?.code === DEADLOCK && attempt === 1) continue;
-      const refusal = cause?.code === '23505' && LIMITS[cause.constraint ?? ''];
+      const refusal = LIMITS[cause?.constraint ?? ''];
       throw refusal ? new Refused(refusal) : error;
     }
   }

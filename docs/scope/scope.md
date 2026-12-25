@@ -24,7 +24,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | C | Dutch report & command line | Already built | existing |
 | D | Demo shop & tests | Already built | existing |
 | 1 | Stack & architecture | Foundation | done |
-| 2 | Coding standards & tooling | Foundation | in-progress |
+| 2 | Coding standards & tooling | Foundation | done |
 | 3 | Data model | Foundation | planned |
 | 4 | Design system & UI foundation | Foundation | planned |
 | 5 | Sign in & agency account | Slice 1 | planned |
@@ -76,7 +76,7 @@ Choose what the web app, the database, sign in, the scan server and payments run
 
 spec [0001](../specs/0001-stack-and-architecture/index.md) · code in `packages/scanner/`, `apps/jobs/`, `apps/web/`
 
-### 2. Coding standards & tooling · in-progress
+### 2. Coding standards & tooling · done
 Extend the current `AGENTS.md` to cover the web app, and add linting, formatting and automatic checks on each push.
 **Done when:** `AGENTS.md` matches the real project, and all checks run clean on every push.
 - [x] Capture conventions and tooling choices: `/audit`

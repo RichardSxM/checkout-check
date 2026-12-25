@@ -6,11 +6,21 @@ import { type Actor, withAgency } from '../src/server/agency.server.ts';
 import { shops } from '../src/server/schema/agency.ts';
 import { createShop, listShops } from '../src/server/shops.server.ts';
 import { APP_FILE, asOwner, directHost, ownerAddress, parseAddress } from './owner.ts';
+import { atTheSameMoment } from './same-moment.ts';
+import { UNGUARDED_TABLES } from './unguarded.ts';
+
+export interface Agency {
+  owner: Actor;
+  member: Actor;
+  /** Not a member, but may enter every agency. */
+  operator: Actor;
+}
 
 export interface Context {
   owner: pg.Client;
-  a: { owner: Actor; member: Actor };
-  b: { owner: Actor; member: Actor };
+  a: Agency;
+  b: Agency;
+  newAgency: () => Promise<Agency>;
 }
 
 async function rights({ owner }: Context, app: pg.Pool) {
@@ -26,6 +36,7 @@ async function rights({ owner }: Context, app: pg.Pool) {
     select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('public', p.oid, 'execute')`);
   assert.deepEqual(open.rows, [], 'a function in our schema can be called by everyone');
+  assert.deepEqual((await owner.query(UNGUARDED_TABLES)).rows, [], 'a table with agency data has no rules');
 }
 
 async function separation({ a, b }: Context) {
@@ -55,13 +66,13 @@ export async function check() {
   await asOwner(async (owner) => {
     const agencies: string[] = [];
     const people: string[] = [];
-    const agency = async () => {
-      const [agencyId, ownerId, memberId] = [randomUUID(), randomUUID(), randomUUID()];
+    const newAgency = async () => {
+      const [agencyId, ownerId, memberId, operatorId] = Array.from({ length: 4 }, () => randomUUID());
       agencies.push(agencyId);
-      people.push(ownerId, memberId);
+      people.push(ownerId, memberId, operatorId);
       await owner.query(
         `insert into "user" (id, name, email) select x, 'Controle', x || '@voorbeeld.test' from unnest($1::uuid[]) x`,
-        [[ownerId, memberId]],
+        [[ownerId, memberId, operatorId]],
       );
       await owner.query(
         `insert into organization (id, name, slug, created_at) values ($1::uuid, 'Controle', $1::uuid::text, now())`,
@@ -71,13 +82,16 @@ export async function check() {
         `insert into member (organization_id, user_id, role, created_at) values ($1, $2, 'owner', now()), ($1, $3, 'member', now())`,
         [agencyId, ownerId, memberId],
       );
-      return { owner: { db, agencyId, userId: ownerId }, member: { db, agencyId, userId: memberId } };
+      await owner.query('insert into operators (user_id) values ($1)', [operatorId]);
+      const as = (userId: string): Actor => ({ db, agencyId, userId });
+      return { owner: as(ownerId), member: as(memberId), operator: as(operatorId) };
     };
     try {
-      const context: Context = { owner, a: await agency(), b: await agency() };
+      const context: Context = { owner, a: await newAgency(), b: await newAgency(), newAgency };
       const checks = {
         'the app role has no extra rights (AC-3)': rights,
         'agencies stay apart (AC-1, AC-2)': separation,
+        ...atTheSameMoment,
       };
       for (const [name, run] of Object.entries(checks)) {
         await run(context, app);

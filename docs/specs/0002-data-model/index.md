@@ -268,7 +268,7 @@ Tracer Bullet: first one thin path through every layer, then widen it.
 6. [x] Add scans, `requestScan`, `startScan` and `updateShop`, with stopping on withdrawal and address change, satisfies **AC-8**, **AC-9**, **AC-10**, **AC-11**, **AC-13**, **AC-14**
 7. [x] Add checkpoints, findings, `saveScanResult`, `listScans` and `getScan`, and save a real demo shop scan, satisfies **AC-13**, **AC-15**
 8. [x] Add archive, close and restore with their lists, stopping scans on both, the purge with `db:purge`, deleting a person and the last owner rule, satisfies **AC-9**, **AC-10**, **AC-16**, **AC-17**, **AC-18**
-9. Extend the separation test so it finds every table with `agency_id` by itself and fails when one has no rules, add the double click checks to `pnpm db:check`, and run it, satisfies **AC-1**, **AC-3**, **AC-9**, **AC-10**, **AC-14**, **AC-16**, **AC-18**
+9. [x] Extend the separation test so it finds every table with `agency_id` by itself and fails when one has no rules, add the double click checks to `pnpm db:check`, and run it, satisfies **AC-1**, **AC-3**, **AC-9**, **AC-10**, **AC-14**, **AC-16**, **AC-18**
 
 ## Consequences
 

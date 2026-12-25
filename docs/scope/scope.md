@@ -91,18 +91,18 @@ code in `biome.json`, `.github/workflows/checks.yml`, `AGENTS.md`
 Agencies, people, shops, permissions, journeys, scans, findings and reports. Each agency may only ever see its own data.
 **Done when:** every later slice fits without a breaking change, and a test proves one agency cannot read another agency's data.
 - [x] Design it (spec): `/architect data model`
-- [ ] Build it: `/develop data model`
+- [x] Build it: `/develop data model`
   - [x] Agencies and shops kept apart by the database, proven locally and on Neon with the app role (AC-1 to AC-6, AC-19)
   - [x] Permissions with their full history, and journeys with fixed versions (AC-7, AC-8, AC-9, AC-12, AC-13)
   - [x] Scans and their results, stopped when permission ends (AC-8 to AC-11, AC-13 to AC-15)
   - [x] Archive, restore and delete for good, and the last owner rule (AC-9, AC-10, AC-16 to AC-18)
-  - [ ] Every table with agency data checked by itself, and the "same moment" checks on Neon (AC-1, AC-3, AC-9, AC-10, AC-14, AC-16, AC-18)
+  - [x] Every table with agency data checked by itself, and the "same moment" checks on Neon (AC-1, AC-3, AC-9, AC-10, AC-14, AC-16, AC-18)
 - [ ] Verify it: `/check verify data model`
 - [ ] Test it: `/test data model`
 - [ ] Review it (fresh model): `/check review data model`
 - [ ] Document it: `/document data model`
 
-spec [0002](../specs/0002-data-model/index.md)
+spec [0002](../specs/0002-data-model/index.md) · code in `apps/web/src/server/`, `apps/web/drizzle/`, `apps/web/scripts/`
 
 ### 4. Design system & UI foundation · needs a decision
 The look, layout and base components, in Dutch. This product sells accessibility, so its own screens must set the example.

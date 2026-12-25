@@ -82,8 +82,10 @@ Extend the current `AGENTS.md` to cover the web app, and add linting, formatting
 - [x] Capture conventions and tooling choices: `/audit`
 - [x] List the installed skills in `AGENTS.md`, and note that MCP servers were declined for now: `/audit`
 - [x] Install the `react-email` skill (`resend/react-email`)
-- [ ] Install the tooling: `/develop tooling`
-- [ ] Check it runs clean: `/test`
+- [x] Install the tooling: `/develop tooling`
+- [x] Check it runs clean: `/test` (no new tests needed, every push runs lint, types, build and all tests)
+
+code in `biome.json`, `.github/workflows/checks.yml`, `AGENTS.md`
 
 ### 3. Data model · needs a decision
 Agencies, people, shops, permissions, journeys, scans, findings and reports. Each agency may only ever see its own data.

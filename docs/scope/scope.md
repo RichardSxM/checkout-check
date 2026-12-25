@@ -23,7 +23,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | B | Journeys & order safety | Already built | existing |
 | C | Dutch report & command line | Already built | existing |
 | D | Demo shop & tests | Already built | existing |
-| 1 | Stack & architecture | Foundation | in-progress |
+| 1 | Stack & architecture | Foundation | done |
 | 2 | Coding standards & tooling | Foundation | in-progress |
 | 3 | Data model | Foundation | planned |
 | 4 | Design system & UI foundation | Foundation | planned |
@@ -60,7 +60,7 @@ A good and a broken shop that prove the scanner finds what it should and nothing
 
 ## Foundations
 
-### 1. Stack & architecture · in-progress
+### 1. Stack & architecture · done
 Choose what the web app, the database, sign in, the scan server and payments run on. The hard part is running real Chrome on a server for almost no money.
 **Done when:** the stack and its real monthly cost are recorded in a spec, a scan of the demo shop passes on Linux with the sandbox and the address guard on, and the empty app runs locally and reads from the database. Running online moved to feature 7, to keep everything free for now.
 - [x] Decide the stack (spec): `/architect stack & architecture`
@@ -70,9 +70,9 @@ Choose what the web app, the database, sign in, the scan server and payments run
   - [x] Prove the address guard blocks internal addresses, on a laptop and on Linux
   - [x] Run the empty app locally, reading from Neon
 - [x] Verify it: `/check verify stack & architecture`
-- [ ] Test it: `/test stack & architecture`
+- [ ] Test it: `/test stack & architecture` (skipped, the review fixes added the missing tests)
 - [x] Review it: `/check review` ([findings](../reviews/2026-12-24-feat-stack-and-architecture.md))
-- [ ] Document it: `/document`
+- [ ] Document it: `/document` (skipped, covered by pull request 1 and the `AGENTS.md` files)
 
 spec [0001](../specs/0001-stack-and-architecture/index.md) · code in `packages/scanner/`, `apps/jobs/`, `apps/web/`
 

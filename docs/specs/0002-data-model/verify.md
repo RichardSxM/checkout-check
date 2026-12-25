@@ -6,17 +6,17 @@ There are no screens yet, so most steps are commands. Use the Neon `development`
 
 ## UI / manual
 
-- [ ] Run `pnpm dev` and open `localhost:3000` → the page says "verbonden", signed in as the limited role → AC-3
-- [ ] Look at the names in `apps/web/.env` and `.env.owner`, without showing the values → the first only has `DATABASE_URL` for `checkout_app`, the second has the owner's address, and git ignores both → AC-3
+- [x] Run `pnpm dev` and open `localhost:3000` → the page says "verbonden", signed in as the limited role → AC-3
+- [x] Look at the names in `apps/web/.env` and `.env.owner`, without showing the values → the first only has `DATABASE_URL` for `checkout_app`, the second has the owner's address, and git ignores both → AC-3
 
 ## Commands
 
-- [ ] `pnpm db:generate` → "No schema changes", so the migrations match the tables in code
-- [ ] `pnpm db:migrate` → "The database has all migrations"
-- [ ] `pnpm db:migrate --host=another.example` → refused, because the host is not the one in `DATABASE_URL_OWNER`
-- [ ] `pnpm db:check` → six lines that start with "ok", and no made up agencies left on Neon → AC-1, AC-2, AC-3, AC-9, AC-10, AC-14, AC-16, AC-18
-- [ ] `node --test apps/web/test/data.test.ts` → no failures → all criteria
-- [ ] `node --test apps/web/test/data/separation.test.ts` → a table without rules is noticed → AC-1, AC-2
+- [x] `pnpm db:generate` → "No schema changes", so the migrations match the tables in code
+- [x] `pnpm db:migrate` → "The database has all migrations"
+- [x] `pnpm db:migrate --host=another.example` → refused, because the host is not the one in `DATABASE_URL_OWNER`
+- [x] `pnpm db:check` → six lines that start with "ok", and no made up agencies left on Neon → AC-1, AC-2, AC-3, AC-9, AC-10, AC-14, AC-16, AC-18
+- [x] `node --test apps/web/test/data.test.ts` → no failures → all criteria
+- [x] `node --test apps/web/test/data/separation.test.ts` → a table without rules is noticed → AC-1, AC-2
 
 ## Where values come from
 

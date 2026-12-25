@@ -36,8 +36,11 @@ export function ownerAddress(): URL {
   const url = parseAddress(process.env.DATABASE_URL_OWNER, 'DATABASE_URL_OWNER');
   if (url.hostname !== directHost(url.hostname))
     throw new Error('DATABASE_URL_OWNER must be the direct address, without -pooler');
-  if (url.hostname !== (flags.host ?? process.env.DATABASE_DEV_HOST)) {
-    throw new Error(`${url.hostname} is not the development branch. To use it anyway, add --host=${url.hostname}`);
+  const expected = flags.host ?? process.env.DATABASE_DEV_HOST;
+  if (url.hostname !== expected) {
+    throw new Error(
+      `DATABASE_URL_OWNER points to ${url.hostname}, but expected ${expected ?? 'DATABASE_DEV_HOST'}. To use another database on purpose, name its host with --host`,
+    );
   }
   return url;
 }

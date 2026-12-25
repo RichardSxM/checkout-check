@@ -1,0 +1,17 @@
+{
+  "name": "@checkout-check/jobs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@checkout-check/scanner": "workspace:*",
+    "playwright-core": "1.66.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { chromium, type Page } from 'playwright-core';
+import { chromium, type LaunchOptions, type Page } from 'playwright-core';
 import { axeCheck, keyboardCheck, missingStatus, reflowCheck } from './checks.ts';
 import { resolvePath } from './journey.ts';
 import { installHelpers } from './page-helpers.ts';
@@ -49,14 +49,16 @@ async function runStep(page: Page, step: Step, journey: Journey, outDir: string,
   }
 }
 
-export async function scan(journey: Journey, outDir: string, log: (line: string) => void = () => {}): Promise<ScanResult> {
+/** The default uses the installed Chrome, so there is no separate browser download. The scan server passes its own. */
+const INSTALLED_CHROME: LaunchOptions = { channel: 'chrome' };
+
+export async function scan(journey: Journey, outDir: string, log: (line: string) => void = () => {}, launch: LaunchOptions = INSTALLED_CHROME): Promise<ScanResult> {
   await mkdir(outDir, { recursive: true });
   const result: ScanResult = {
     journey: journey.name, baseUrl: journey.baseUrl, startedAt: new Date().toISOString(),
     completed: false, checkpoints: [], findings: [],
   };
-  // Uses the installed Chrome, so there is no separate browser download.
-  const browser = await chromium.launch({ channel: 'chrome' });
+  const browser = await chromium.launch(launch);
   try {
     const context = await browser.newContext({ locale: 'nl-NL', viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
     await context.addInitScript(installHelpers);

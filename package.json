@@ -3,19 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.5.1",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "scan": "node src/cli.ts",
-    "demo": "node src/demo.ts",
-    "test": "node --test test/*.test.ts",
-    "typecheck": "tsc"
-  },
-  "dependencies": {
-    "@axe-core/playwright": "^4.14.1",
-    "axe-core": "^4.14.1",
-    "playwright-core": "^1.66.1"
+    "scan": "node packages/scanner/src/cli.ts",
+    "demo": "node packages/scanner/src/demo.ts",
+    "test": "node --test packages/*/test/*.test.ts apps/*/test/*.test.ts",
+    "typecheck": "pnpm -r typecheck",
+    "dev": "pnpm --filter @checkout-check/web dev",
+    "build": "pnpm --filter @checkout-check/web build"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

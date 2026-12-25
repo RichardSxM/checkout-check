@@ -1,7 +1,8 @@
 # 0001. Stack and architecture for the web app and online scans
 
 **Date**: 2026-12-22
-**Status**: Proposed
+**Status**: In Progress
+**Decision accepted**: 2026-12-22
 
 ## Summary
 
@@ -191,6 +192,14 @@ Use the free Google address (`run.app`) for now. The address for launch is **not
 
 ## Prove this first
 
+**Order changed on 2026-12-24:** nothing runs on Google Cloud until feature 7, because it needs a billing account and you want to stay at €0 for now. Until then:
+
+- Scans and the app run on your own computer, and the database is on Neon's free plan.
+- GitHub Actions runs the tests on Linux, with Chrome's sandbox and the address guard on. It is for testing only, never for scans for customers.
+- Container images will be built by GitHub Actions, so nobody needs Docker on their own computer.
+
+Passing on GitHub's Linux machine does not prove Cloud Run. All four tests below still have to pass there before feature 7 is built.
+
 These are the risks that could change the decision, so test them before building screens:
 
 1. A scan of the demo shop finishes on Cloud Run Jobs in Frankfurt and gives the same findings as on a laptop. Record its time and memory use.
@@ -224,7 +233,7 @@ If the first or second test fails, Cloudflare Browser Run is the next option to 
 
 ## Follow-up
 
-- [ ] Create a private GitHub repo. This project has no remote yet, and automatic checks and releases need one.
+- [x] Create a private GitHub repo. This project has no remote yet, and automatic checks and releases need one.
 - [ ] Check the current free limits and EU data options of Resend, Sentry and Secret Manager, plus Stripe's fees for iDEAL and direct debit.
 - [ ] Decide the launch address with feature 18.
 - [ ] Confirm on Neon that the backup role can be allowed to bypass the agency rules, before feature 19 builds backups.

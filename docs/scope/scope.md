@@ -38,6 +38,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 13 | Email alerts | Slice 3 | planned |
 | 14 | Operator screens | Slice 4 | planned |
 | 15 | Team members | Slice 4 | planned |
+| 20 | Test environment | Slice 4 | planned |
 | 16 | Subscriptions | Slice 4 | planned |
 | 17 | Privacy & legal pages | Slice 5 | planned |
 | 18 | Public website | Slice 5 | planned |
@@ -46,31 +47,41 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 ## Already built
 
 ### A. Checkout scanner · existing
-Runs a journey in Chrome with axe checks plus our own keyboard, focus, status and narrow screen checks. Reliability work is feature 9. code in `src/scanner.ts`, `src/checks.ts`, `src/page-helpers.ts`
+Runs a journey in Chrome with axe checks plus our own keyboard, focus, status and narrow screen checks. Reliability work is feature 9. code in `packages/scanner/src/scanner.ts`, `packages/scanner/src/checks.ts`, `packages/scanner/src/page-helpers.ts`
 
 ### B. Journeys & order safety · existing
-Reads the steps for a shop, limits what is allowed without permission, and refuses to place an order. code in `src/journey.ts`, `src/safety.ts`
+Reads the steps for a shop, limits what is allowed without permission, and refuses to place an order. code in `packages/scanner/src/journey.ts`, `packages/scanner/src/safety.ts`
 
 ### C. Dutch report & command line · existing
-Writes a grouped Dutch report, the raw findings and screenshots. code in `src/report.ts`, `src/rules-nl.ts`, `src/cli.ts`
+Writes a grouped Dutch report, the raw findings and screenshots. code in `packages/scanner/src/report.ts`, `packages/scanner/src/rules-nl.ts`, `packages/scanner/src/cli.ts`
 
 ### D. Demo shop & tests · existing
-A good and a broken shop that prove the scanner finds what it should and nothing else. code in `src/demo-shop.ts`, `test/`
+A good and a broken shop that prove the scanner finds what it should and nothing else. code in `packages/scanner/src/demo-shop.ts`, `packages/scanner/test/`
 
 ## Foundations
 
 ### 1. Stack & architecture · in-progress
 Choose what the web app, the database, sign in, the scan server and payments run on. The hard part is running real Chrome on a server for almost no money.
-**Done when:** the stack and its real monthly cost are recorded in a spec, a scan of the demo shop finishes on the chosen scan server, and the empty app runs locally and online.
+**Done when:** the stack and its real monthly cost are recorded in a spec, a scan of the demo shop passes on Linux with the sandbox and the address guard on, and the empty app runs locally and reads from the database. Running online moved to feature 7, to keep everything free for now.
 - [x] Decide the stack (spec): `/architect stack & architecture`
-- [ ] Scaffold from the decision: `/develop stack & architecture`
+- [x] Build it: `/develop stack & architecture`
+  - [x] Move the current code into workspaces, with every command and test still working
+  - [x] Prove a demo shop scan on Linux in GitHub Actions, with Chrome's sandbox on
+  - [x] Prove the address guard blocks internal addresses, on a laptop and on Linux
+  - [x] Run the empty app locally, reading from Neon
+- [x] Verify it: `/check verify stack & architecture`
+- [ ] Test it: `/test stack & architecture`
+- [x] Review it: `/check review` ([findings](../reviews/2026-12-24-feat-stack-and-architecture.md))
+- [ ] Document it: `/document`
 
-spec [0001](../specs/0001-stack-and-architecture/index.md)
+spec [0001](../specs/0001-stack-and-architecture/index.md) · code in `packages/scanner/`, `apps/jobs/`, `apps/web/`
 
 ### 2. Coding standards & tooling
 Extend the current `AGENTS.md` to cover the web app, and add linting, formatting and automatic checks on each push.
 **Done when:** `AGENTS.md` matches the real project, and all checks run clean on every push.
 - [ ] Capture conventions and tooling choices: `/audit`
+- [ ] List the installed skills in `AGENTS.md`, and note that MCP servers were declined for now: `/audit`
+- [ ] Install the `react-email` skill (`resend/react-email`), its download failed twice before
 - [ ] Install the tooling: `/develop tooling`
 - [ ] Check it runs clean: `/test`
 
@@ -98,7 +109,8 @@ Add a client shop and record who gave permission to scan it. Without permission 
 
 ### 7. Online scan runner · needs a decision
 Run the existing scanner on a server from a button. It opens addresses that customers type in, so it must never reach private networks or place an order.
-**Done when:** a scan can be started, shows its progress, survives a crash or timeout with a clear message, keeps every safety rule in `src/safety.ts`, and refuses internal addresses.
+**Done when:** a scan can be started, shows its progress, survives a crash or timeout with a clear message, keeps every safety rule in `packages/scanner/src/safety.ts`, and refuses internal addresses.
+- [ ] Prove the hosting first: a demo shop scan and the empty app on Cloud Run, following "Prove this first" in spec 0001. Needs a Google billing account
 - [ ] Design it (spec): `/architect online scan runner`
 
 ### 8. Scan results page · needs a decision
@@ -146,6 +158,11 @@ Your own screens to set up a shop's journey, test it and see failed scans. Until
 Several people from one agency work in the same account.
 **Done when:** an owner can invite and remove people, a removed person loses access at once, and roles limit who manages payment and members.
 - [ ] Design it (spec): `/architect team members`
+
+### 20. Test environment · needs a decision
+A separate online copy of the app and scan server, so mistakes show up before they reach agencies. Comes before subscriptions, because it must exist before the first paying agency.
+**Done when:** every change can be tried online before release, with its own database, files and secrets, and no production data in it.
+- [ ] Design it (spec): `/architect test environment`
 
 ### 16. Subscriptions · needs a decision
 Monthly plans with a limit on the number of shops, paid online, with correct VAT invoices.

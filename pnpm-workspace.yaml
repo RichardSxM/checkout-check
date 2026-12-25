@@ -1,3 +1,5 @@
 packages:
   - packages/*
   - apps/*
+allowBuilds:
+  esbuild: false # it works without its install script

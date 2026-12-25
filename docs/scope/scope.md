@@ -92,7 +92,7 @@ Agencies, people, shops, permissions, journeys, scans, findings and reports. Eac
 **Done when:** every later slice fits without a breaking change, and a test proves one agency cannot read another agency's data.
 - [x] Design it (spec): `/architect data model`
 - [ ] Build it: `/develop data model`
-  - [ ] Agencies and shops kept apart by the database, proven locally and on Neon with the app role (AC-1 to AC-6, AC-19)
+  - [x] Agencies and shops kept apart by the database, proven locally and on Neon with the app role (AC-1 to AC-6, AC-19)
   - [ ] Permissions with their full history, and journeys with fixed versions (AC-7, AC-8, AC-9, AC-12, AC-13)
   - [ ] Scans and their results, stopped when permission ends (AC-8 to AC-11, AC-13 to AC-15)
   - [ ] Archive, restore and delete for good, and the last owner rule (AC-9, AC-10, AC-16 to AC-18)

@@ -7,11 +7,15 @@
     "dev": "vite dev --port 3000",
     "build": "vite build",
     "start": "node --env-file-if-exists=.env .output/server/index.mjs",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "db:generate": "drizzle-kit generate",
+    "db": "node scripts/db.ts"
   },
   "dependencies": {
+    "@checkout-check/scanner": "workspace:*",
     "@tanstack/react-router": "1.171.0",
     "@tanstack/react-start": "1.170.1",
+    "better-auth": "^1.7.32",
     "drizzle-orm": "^0.45.4",
     "nitro": "3.0.261211-rc",
     "pg": "^8.23.1",
@@ -20,11 +24,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@types/node": "^24.19.5",
     "@types/pg": "^8.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "drizzle-kit": "^0.31.11",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"
   }

@@ -10,10 +10,10 @@ TypeScript run directly by Node (no build step), `playwright-core`, and `@checko
 
 ## Key files
 
-| File | Owns |
-|---|---|
+| File                   | Owns                                                                |
+| ---------------------- | ------------------------------------------------------------------- |
 | `src/address-guard.ts` | A proxy that only connects to public addresses, on ports 80 and 443 |
-| `src/browser.ts` | Launch settings: sandbox on, all traffic through the guard |
+| `src/browser.ts`       | Launch settings: sandbox on, all traffic through the guard          |
 
 ## Commands
 

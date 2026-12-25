@@ -6,5 +6,9 @@ export const guardedLaunch = (guardUrl: string): LaunchOptions => ({
   // Without <-loopback> Chromium skips the proxy for local addresses.
   proxy: { server: guardUrl, bypass: '<-loopback>' },
   // QUIC and direct WebRTC traffic use UDP, which would go around the proxy.
-  args: ['--disable-quic', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp', '--webrtc-ip-handling-policy=disable_non_proxied_udp'],
+  args: [
+    '--disable-quic',
+    '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
+    '--webrtc-ip-handling-policy=disable_non_proxied_udp',
+  ],
 });

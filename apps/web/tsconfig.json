@@ -1,7 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "module": "ESNext", "moduleResolution": "bundler", "jsx": "react-jsx", "types": ["node", "vite/client"]
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": ["node", "vite/client"]
   },
   "include": ["src", "test", "vite.config.ts"]
 }

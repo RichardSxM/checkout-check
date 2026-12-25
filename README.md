@@ -19,14 +19,14 @@ Each scan writes `report.html`, `findings.json` and screenshots to `reports/`, w
 
 Copy `journeys/example.json` to `journeys/private/<shop>.json` (ignored by git) and fill in the shop's address and selectors.
 
-| Action | Fields | Purpose |
-|---|---|---|
-| `goto` | `path` | Open a page on the same site |
-| `click` | `selector`, `expectStatus`, `notFinal` | `expectStatus` checks that the result is announced to screen readers |
-| `fill`, `select` | `selector`, `value` | Enter test data. Never use a real person's details |
-| `press` | `key` | Tab, Escape and arrow keys only |
-| `waitFor` | `selector` | Wait until something is visible |
-| `checkpoint` | `name` | Run all checks on the current page |
+| Action           | Fields                                 | Purpose                                                              |
+| ---------------- | -------------------------------------- | -------------------------------------------------------------------- |
+| `goto`           | `path`                                 | Open a page on the same site                                         |
+| `click`          | `selector`, `expectStatus`, `notFinal` | `expectStatus` checks that the result is announced to screen readers |
+| `fill`, `select` | `selector`, `value`                    | Enter test data. Never use a real person's details                   |
+| `press`          | `key`                                  | Tab, Escape and arrow keys only                                      |
+| `waitFor`        | `selector`                             | Wait until something is visible                                      |
+| `checkpoint`     | `name`                                 | Run all checks on the current page                                   |
 
 `permission` is `own-site`, `written-permission` or `none`. With `none`, forms cannot be filled in.
 

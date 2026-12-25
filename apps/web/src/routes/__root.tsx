@@ -11,14 +11,26 @@ export const Route = createRootRoute({
     links: [{ rel: 'icon', href: 'data:,' }],
   }),
   shellComponent: Document,
-  notFoundComponent: () => <main><h1>Pagina niet gevonden</h1><p><a href="/">Naar het begin</a></p></main>,
+  notFoundComponent: () => (
+    <main>
+      <h1>Pagina niet gevonden</h1>
+      <p>
+        <a href="/">Naar het begin</a>
+      </p>
+    </main>
+  ),
 });
 
 function Document({ children }: { children: ReactNode }) {
   return (
     <html lang="nl">
-      <head><HeadContent /></head>
-      <body>{children}<Scripts /></body>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
     </html>
   );
 }

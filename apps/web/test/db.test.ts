@@ -4,16 +4,23 @@ import { checkDatabase, db } from '../src/server/db.server.ts';
 
 const before = process.env.DATABASE_URL;
 let logged: string[];
-beforeEach(() => { logged = []; mock.method(console, 'error', (...parts: unknown[]) => { logged.push(parts.join(' ')); }); });
+beforeEach(() => {
+  logged = [];
+  mock.method(console, 'error', (...parts: unknown[]) => {
+    logged.push(parts.join(' '));
+  });
+});
 afterEach(() => {
   mock.restoreAll();
-  if (before === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = before;
+  if (before === undefined) delete process.env.DATABASE_URL;
+  else process.env.DATABASE_URL = before;
 });
 
 // The connection is made once and then kept, so the tests without a usable address come first.
 test('a missing or wrong address gives a clear message that never holds the value', async () => {
   for (const value of [undefined, '', 'geheim', 'https://user:geheim@db.example/shop']) {
-    if (value === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = value;
+    if (value === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = value;
     assert.throws(() => db(), { message: 'DATABASE_URL is missing or is not a Postgres address' });
     assert.equal(await checkDatabase(), 'unavailable');
   }

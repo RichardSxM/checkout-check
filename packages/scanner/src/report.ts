@@ -3,16 +3,30 @@ import type { Finding, ScanResult, Severity } from './types.ts';
 const esc = (value: string): string =>
   value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? '');
 
-const SEVERITY: Record<Severity, string> = { critical: 'Blokkade', serious: 'Ernstig', moderate: 'Matig', minor: 'Gering' };
+const SEVERITY: Record<Severity, string> = {
+  critical: 'Blokkade',
+  serious: 'Ernstig',
+  moderate: 'Matig',
+  minor: 'Gering',
+};
 const ORDER: Severity[] = ['critical', 'serious', 'moderate', 'minor'];
 
 /** The common problems in ACM's report of 15 December 2026, with shops failing out of ten at the first audit. */
 const ACM: Record<string, string> = {
-  '4.1.2': '10 van de 10', '1.1.1': '9 van de 10', '1.3.1': '9 van de 10', '1.4.3': '9 van de 10', '1.4.11': '9 van de 10',
-  '2.1.1': '7 van de 10', '2.4.3': '7 van de 10', '3.3.1': '7 van de 10', '4.1.3': '6 van de 10',
+  '4.1.2': '10 van de 10',
+  '1.1.1': '9 van de 10',
+  '1.3.1': '9 van de 10',
+  '1.4.3': '9 van de 10',
+  '1.4.11': '9 van de 10',
+  '2.1.1': '7 van de 10',
+  '2.4.3': '7 van de 10',
+  '3.3.1': '7 van de 10',
+  '4.1.3': '6 van de 10',
 };
 
-export interface Group extends Finding { checkpoints: string[] }
+export interface Group extends Finding {
+  checkpoints: string[];
+}
 
 /** One entry per rule, so a header problem on five pages is one thing to fix. */
 export function groupFindings(findings: Finding[]): Group[] {
@@ -20,7 +34,10 @@ export function groupFindings(findings: Finding[]): Group[] {
   for (const f of findings) {
     const key = `${f.certainty}:${f.rule}`;
     const group = groups.get(key);
-    if (!group) { groups.set(key, { ...f, checkpoints: [f.checkpoint], elements: [...f.elements] }); continue; }
+    if (!group) {
+      groups.set(key, { ...f, checkpoints: [f.checkpoint], elements: [...f.elements] });
+      continue;
+    }
     if (!group.checkpoints.includes(f.checkpoint)) group.checkpoints.push(f.checkpoint);
     if (ORDER.indexOf(f.severity) < ORDER.indexOf(group.severity)) group.severity = f.severity;
     for (const e of f.elements) {
@@ -39,7 +56,13 @@ function card(g: Group): string {
 <p><strong>Oplossing:</strong> ${esc(g.fix)}</p>
 ${acm ? `<p>Criterium ${acm} was onvoldoende bij ${ACM[acm]} webwinkels in het eerste ACM-onderzoek.</p>` : ''}
 <details><summary>${g.elements.length} ${g.elements.length === 1 ? 'onderdeel' : 'onderdelen'}: ${esc(g.title)}</summary><ul>
-${g.elements.slice(0, 5).map((e) => `<li><code>${esc(e.selector)}</code>${e.detail ? `<p>${esc(e.detail)}</p>` : ''}<code class="html">${esc(e.html)}</code></li>`).join('\n')}
+${g.elements
+  .slice(0, 5)
+  .map(
+    (e) =>
+      `<li><code>${esc(e.selector)}</code>${e.detail ? `<p>${esc(e.detail)}</p>` : ''}<code class="html">${esc(e.html)}</code></li>`,
+  )
+  .join('\n')}
 </ul>${more > 0 ? `<p>En nog ${more} in findings.json.</p>` : ''}</details>
 ${g.helpUrl ? `<p><a href="${esc(g.helpUrl)}">Uitleg over ${esc(g.rule)} (Engels)</a></p>` : ''}
 </article>`;

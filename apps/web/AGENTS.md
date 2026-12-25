@@ -10,12 +10,12 @@ TanStack Start with React 19, Vite and Nitro. Drizzle with `pg` on Neon Postgres
 
 ## Key files
 
-| File | Owns |
-|---|---|
-| `src/routes/` | The pages, one file per route. `__root.tsx` is the HTML around every page |
-| `src/server/db.server.ts` | The database connection and the check of `DATABASE_URL` |
-| `src/server/status.functions.ts` | The server function the home page calls |
-| `vite.config.ts` | The build, and loading `.env` for the server |
+| File                             | Owns                                                                      |
+| -------------------------------- | ------------------------------------------------------------------------- |
+| `src/routes/`                    | The pages, one file per route. `__root.tsx` is the HTML around every page |
+| `src/server/db.server.ts`        | The database connection and the check of `DATABASE_URL`                   |
+| `src/server/status.functions.ts` | The server function the home page calls                                   |
+| `vite.config.ts`                 | The build, and loading `.env` for the server                              |
 
 ## Commands
 

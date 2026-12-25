@@ -18,7 +18,11 @@ export interface Journey {
 
 export type Severity = 'critical' | 'serious' | 'moderate' | 'minor';
 
-export interface FindingElement { selector: string; html: string; detail?: string }
+export interface FindingElement {
+  selector: string;
+  html: string;
+  detail?: string;
+}
 
 export interface Finding {
   checkpoint: string;
@@ -36,7 +40,14 @@ export interface Finding {
   elements: FindingElement[];
 }
 
-export interface Checkpoint { name: string; url: string; title: string; screenshot: string; tabStops: number; /** The page has more tab stops than we checked. */ tabLimitReached: boolean }
+export interface Checkpoint {
+  name: string;
+  url: string;
+  title: string;
+  screenshot: string;
+  tabStops: number /** The page has more tab stops than we checked. */;
+  tabLimitReached: boolean;
+}
 
 export interface ScanResult {
   journey: string;

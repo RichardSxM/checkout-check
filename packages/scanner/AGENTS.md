@@ -10,15 +10,15 @@ TypeScript run directly by Node (no build step), `playwright-core`, `axe-core`, 
 
 ## Key files
 
-| File | Owns |
-|---|---|
-| `src/scanner.ts` | `scan()`: runs the steps and collects the result |
-| `src/journey.ts` | Reads and checks a journey, including permission and allowed keys |
-| `src/safety.ts` | Refuses order and payment buttons, blocks payment pages |
-| `src/checks.ts` | The axe check and our own keyboard, status and narrow screen checks |
-| `src/page-helpers.ts` | Code that runs inside the scanned page |
-| `src/report.ts`, `src/rules-nl.ts` | The Dutch report and the Dutch text per axe rule |
-| `src/demo-shop.ts` | The good and the broken shop used by the tests and `pnpm demo` |
+| File                               | Owns                                                                |
+| ---------------------------------- | ------------------------------------------------------------------- |
+| `src/scanner.ts`                   | `scan()`: runs the steps and collects the result                    |
+| `src/journey.ts`                   | Reads and checks a journey, including permission and allowed keys   |
+| `src/safety.ts`                    | Refuses order and payment buttons, blocks payment pages             |
+| `src/checks.ts`                    | The axe check and our own keyboard, status and narrow screen checks |
+| `src/page-helpers.ts`              | Code that runs inside the scanned page                              |
+| `src/report.ts`, `src/rules-nl.ts` | The Dutch report and the Dutch text per axe rule                    |
+| `src/demo-shop.ts`                 | The good and the broken shop used by the tests and `pnpm demo`      |
 
 ## Commands
 

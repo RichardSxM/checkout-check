@@ -3,8 +3,13 @@ import type { Journey, Step } from './types.ts';
 
 const SAFE_KEYS = new Set(['Tab', 'Shift+Tab', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const REQUIRED: Record<Step['action'], string[]> = {
-  goto: ['path'], click: ['selector'], fill: ['selector', 'value'], select: ['selector', 'value'],
-  press: ['key'], waitFor: ['selector'], checkpoint: ['name'],
+  goto: ['path'],
+  click: ['selector'],
+  fill: ['selector', 'value'],
+  select: ['selector', 'value'],
+  press: ['key'],
+  waitFor: ['selector'],
+  checkpoint: ['name'],
 };
 
 export function resolvePath(baseUrl: string, path: string): string {
@@ -18,7 +23,8 @@ export function parseJourney(input: unknown): Journey {
   if (typeof input !== 'object' || input === null) throw new Error('A journey must be a JSON object');
   const j = input as Journey;
   if (typeof j.name !== 'string' || !j.name.trim()) throw new Error('Journey needs a "name"');
-  if (typeof j.baseUrl !== 'string' || !/^https?:\/\//.test(j.baseUrl)) throw new Error('Journey needs an http(s) "baseUrl"');
+  if (typeof j.baseUrl !== 'string' || !/^https?:\/\//.test(j.baseUrl))
+    throw new Error('Journey needs an http(s) "baseUrl"');
   if (!['own-site', 'written-permission', 'none'].includes(j.permission)) {
     throw new Error('"permission" must be "own-site", "written-permission" or "none"');
   }
@@ -32,7 +38,8 @@ export function parseJourney(input: unknown): Journey {
     const fields = Object.hasOwn(REQUIRED, step?.action) ? REQUIRED[step.action] : undefined;
     if (!fields) throw new Error(`${at}: unknown action "${step?.action}"`);
     for (const f of fields) {
-      if (typeof (step as unknown as Record<string, unknown>)[f] !== 'string') throw new Error(`${at}: "${f}" must be text`);
+      if (typeof (step as unknown as Record<string, unknown>)[f] !== 'string')
+        throw new Error(`${at}: "${f}" must be text`);
     }
     if (step.action === 'goto') resolvePath(j.baseUrl, step.path);
     if (step.action === 'press' && !SAFE_KEYS.has(step.key)) {

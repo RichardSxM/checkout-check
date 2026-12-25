@@ -50,6 +50,7 @@ node --test apps/web/test/db.test.ts            # needs no real database
 - [better-auth-security-best-practices](../../.agents/skills/better-auth-security-best-practices/): `better-auth/skills`, safe sign in settings
 - [organization-best-practices](../../.agents/skills/organization-best-practices/): `better-auth/skills`, agencies, members and roles
 - [resend](../../.agents/skills/resend/): `resend/resend-skills`, sending email
+- [react-email](../../.agents/skills/react-email/): `resend/react-email`, email templates
 - [sentry-tanstack-start-sdk](../../.agents/skills/sentry-tanstack-start-sdk/): `getsentry/sentry-for-ai`, error reports
 
 ## Related specs

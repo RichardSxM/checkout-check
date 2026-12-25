@@ -56,6 +56,13 @@
       "sourceUrl": "https://react-aria.adobe.com",
       "wellKnownDigest": "sha256:b270ac0b3159980138ad1e985050b903358f7795921b11640f33a270f73238ad"
     },
+    "react-email": {
+      "commit": "dbb4093a3693f80acd9335c500f2948eb09643af",
+      "computedHash": "a8c0238afbc32c6c279b5594cea69e11e53f591dec16bb60d8c77e26fb4bc672",
+      "skillPath": "skills/react-email/SKILL.md",
+      "source": "resend/react-email",
+      "sourceType": "github"
+    },
     "resend": {
       "commit": "b4409c4884fcfd2591a796d5d4e23ec1fb9473be",
       "computedHash": "7db01d5e925277a93494891b4d3b501ae694222d4829c9be23687dadaf2f963a",

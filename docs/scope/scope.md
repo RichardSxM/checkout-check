@@ -81,7 +81,7 @@ Extend the current `AGENTS.md` to cover the web app, and add linting, formatting
 **Done when:** `AGENTS.md` matches the real project, and all checks run clean on every push.
 - [x] Capture conventions and tooling choices: `/audit`
 - [x] List the installed skills in `AGENTS.md`, and note that MCP servers were declined for now: `/audit`
-- [ ] Install the `react-email` skill (`resend/react-email`), its download failed twice before
+- [x] Install the `react-email` skill (`resend/react-email`)
 - [ ] Install the tooling: `/develop tooling`
 - [ ] Check it runs clean: `/test`
 

@@ -25,7 +25,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | D | Demo shop & tests | Already built | existing |
 | 1 | Stack & architecture | Foundation | done |
 | 2 | Coding standards & tooling | Foundation | done |
-| 3 | Data model | Foundation | planned |
+| 3 | Data model | Foundation | in-progress |
 | 4 | Design system & UI foundation | Foundation | planned |
 | 5 | Sign in & agency account | Slice 1 | planned |
 | 6 | Shops & permission | Slice 1 | planned |
@@ -87,10 +87,22 @@ Extend the current `AGENTS.md` to cover the web app, and add linting, formatting
 
 code in `biome.json`, `.github/workflows/checks.yml`, `AGENTS.md`
 
-### 3. Data model · needs a decision
+### 3. Data model · in-progress
 Agencies, people, shops, permissions, journeys, scans, findings and reports. Each agency may only ever see its own data.
 **Done when:** every later slice fits without a breaking change, and a test proves one agency cannot read another agency's data.
-- [ ] Design it (spec): `/architect data model`
+- [x] Design it (spec): `/architect data model`
+- [ ] Build it: `/develop data model`
+  - [ ] Agencies and shops kept apart by the database, proven locally and on Neon with the app role (AC-1 to AC-6, AC-19)
+  - [ ] Permissions with their full history, and journeys with fixed versions (AC-7, AC-8, AC-9, AC-12, AC-13)
+  - [ ] Scans and their results, stopped when permission ends (AC-8 to AC-11, AC-13 to AC-15)
+  - [ ] Archive, restore and delete for good, and the last owner rule (AC-9, AC-10, AC-16 to AC-18)
+  - [ ] Every table with agency data checked by itself, and the "same moment" checks on Neon (AC-1, AC-3, AC-9, AC-10, AC-14, AC-16, AC-18)
+- [ ] Verify it: `/check verify data model`
+- [ ] Test it: `/test data model`
+- [ ] Review it (fresh model): `/check review data model`
+- [ ] Document it: `/document data model`
+
+spec [0002](../specs/0002-data-model/index.md)
 
 ### 4. Design system & UI foundation · needs a decision
 The look, layout and base components, in Dutch. This product sells accessibility, so its own screens must set the example.

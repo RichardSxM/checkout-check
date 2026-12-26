@@ -99,7 +99,7 @@ Agencies, people, shops, permissions, journeys, scans, findings and reports. Eac
   - [x] Every table with agency data checked by itself, and the "same moment" checks on Neon (AC-1, AC-3, AC-9, AC-10, AC-14, AC-16, AC-18)
 - [x] Verify it: `/check verify data model`
 - [x] Test it: `/test data model`
-- [ ] Review it (fresh model): `/check review data model`
+- [x] Review it (fresh model): `/check review data model` ([findings](../reviews/2026-12-26-feat-data-model.md))
 - [ ] Document it: `/document data model`
 
 spec [0002](../specs/0002-data-model/index.md) · code in `apps/web/src/server/`, `apps/web/drizzle/`, `apps/web/scripts/`

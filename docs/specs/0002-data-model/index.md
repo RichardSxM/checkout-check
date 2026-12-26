@@ -298,10 +298,10 @@ Tracer Bullet: first one thin path through every layer, then widen it.
 
 After the review of 2026-12-26:
 
-10. [ ] Add `address_blocks` with its row rules, column rights and a trigger that keeps a lifted block lifted, use it in `permissionState`, `withdrawPermission`, `updateShop` and `recordPermission`, and test every order of steps above. No old rows need copying, because no database holds real permissions yet, satisfies **AC-9**
-11. [ ] Let the check on new tables read both sides of every permissive rule, `USING` and `WITH CHECK`. Each side that is set must compare the agency, and at least one must be set. Also try direct adds and changes across agencies on every agency table, satisfies **AC-1**
-12. [ ] Clean unknown database errors in `transact` and refuse the zero character in typed text and journey steps, satisfies the logging rule in the security model
-13. [ ] Migrate Neon's development branch and run `pnpm db:check` again, satisfies **AC-1**, **AC-3**, **AC-9**
+10. [x] Add `address_blocks` with its row rules, column rights and a trigger that keeps a lifted block lifted, use it in `permissionState`, `withdrawPermission`, `updateShop` and `recordPermission`, and test every order of steps above. No old rows need copying, because no database holds real permissions yet, satisfies **AC-9**
+11. [x] Let the check on new tables read both sides of every permissive rule, `USING` and `WITH CHECK`. Each side that is set must compare the agency, and at least one must be set. Also try direct adds and changes across agencies on every agency table, satisfies **AC-1**
+12. [x] Clean unknown database errors in `transact` and refuse the zero character in typed text and journey steps, satisfies the logging rule in the security model
+13. [x] Migrate Neon's development branch and run `pnpm db:check` again, satisfies **AC-1**, **AC-3**, **AC-9**
 
 ## Consequences
 

@@ -18,6 +18,13 @@ There are no screens yet, so most steps are commands. Use the Neon `development`
 - [x] `node --test apps/web/test/data.test.ts` → no failures → all criteria
 - [x] `node --test apps/web/test/data/separation.test.ts` → a table without rules is noticed → AC-1, AC-2
 
+After the repairs of the review:
+
+- [ ] `pnpm db:generate` → "No schema changes", with `address_blocks` included → AC-9
+- [ ] `pnpm db:migrate`, then `pnpm db:check` → six lines that start with "ok" → AC-1, AC-3, AC-9
+- [ ] `node --test apps/web/test/data/blocks.test.ts` → no failures: a block follows a shop in every order of steps, and a database error shows no names or notes → AC-9, AC-11
+- [ ] `node --test apps/web/test/data/separation.test.ts` → no failures: an open rule for writing is noticed, and no table takes a row for another agency → AC-1
+
 ## Where values come from
 
 Each value below has a test that changes its source.
@@ -29,6 +36,9 @@ Each value below has a test that changes its source.
 | Shop address | Type capitals, a path, port 443 or no `https://` | One fixed form, or refused | `agencies` |
 | Date of permission | Type a date in the future | Refused | `permissions` |
 | Address of a permission | Record one, then change the shop's address | The old address stays on record | `permissions`, `scans` |
+| Address of a block | Withdraw, then change the address twice | All three addresses are blocked | `blocks` |
+| Block on a new address | Move a shop that is not blocked to a blocked address | "address-blocked", and nothing changes | `blocks` |
+| When a block is lifted | Record a permission at the second address | Lifted there, the first stays blocked | `blocks` |
 | End of the permission before | Record a second one | The first ends with "replaced" | `permissions` |
 | Steps check | Save a step that leaves the shop's site | Refused by the scanner's own check | `journeys` |
 | Version number and "fills forms" | Save again without the form | Number 2, and "fills forms" is off | `journeys` |
@@ -44,5 +54,5 @@ Not covered here, because no code fills them yet: the screenshot key (feature 7)
 ## Acceptance criteria coverage
 
 - AC-1, AC-2: `agencies`, `separation`, `db:check` · AC-3: `agencies`, `db:check` · AC-4, AC-5, AC-6, AC-19: `agencies`
-- AC-7: `permissions` · AC-8, AC-9: `permissions`, `scans` · AC-10, AC-11: `scans` · AC-12: `journeys` · AC-13: `journeys`, `scans`
+- AC-7: `permissions` · AC-8: `permissions`, `scans` · AC-9: `blocks`, `permissions`, `scans`, `leaving`, `db:check` · AC-10: `scans`, `db:check` · AC-11: `scans`, `blocks` · AC-12: `journeys` · AC-13: `journeys`, `scans`
 - AC-14: `scans`, `db:check` · AC-15: `scans` · AC-16, AC-18: `leaving`, `db:check` · AC-17: `leaving`

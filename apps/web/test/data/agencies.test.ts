@@ -7,7 +7,7 @@ import { createAuth } from '../../src/server/auth.server.ts';
 import { operatorAccessLog, operators, shops } from '../../src/server/schema/agency.ts';
 import { member, organization, user } from '../../src/server/schema/auth.ts';
 import { createShop, listShops, updateShop } from '../../src/server/shops.server.ts';
-import { denied, refused, t } from './database.ts';
+import { denied, failed, NOT_ALLOWED, refused, t } from './database.ts';
 
 const shop = { name: 'Theepotten', address: 'https://shop.test' };
 
@@ -33,15 +33,15 @@ test('AC-1, AC-5: agencies with the same web address never see each other', asyn
   });
   await assert.rejects(
     withAgency(a.member, ({ tx }) => tx.insert(shops).values({ agencyId: b.id, name: 'x', baseUrl: 'https://x.test' })),
-    denied(/row-level security/),
+    failed(NOT_ALLOWED),
   );
   await assert.rejects(
     withAgency(a.member, ({ tx }) => tx.update(shops).set({ agencyId: b.id })),
-    denied(/permission denied/),
+    failed(NOT_ALLOWED),
   );
   await assert.rejects(
     withAgency(a.member, ({ tx }) => tx.delete(shops)),
-    denied(/permission denied/),
+    failed(NOT_ALLOWED),
   );
 });
 
@@ -166,7 +166,13 @@ test('AC-3: nobody but the app role can call our database functions, and only th
   assert.ok(rows.length > 0);
   for (const { name, everyone, fixed } of rows) assert.deepEqual([everyone, fixed], [false, true], name);
   const refusedToApp = rows.filter((row) => !row.app).map((row) => row.name);
-  assert.deepEqual(refusedToApp.sort(), ['check_scan_step', 'keep_an_owner', 'purge_expired', 'refuse_change']);
+  assert.deepEqual(refusedToApp.sort(), [
+    'check_scan_step',
+    'keep_an_owner',
+    'keep_lifted',
+    'purge_expired',
+    'refuse_change',
+  ]);
 });
 
 test('AC-1: someone who left the agency is refused at once', async () => {
@@ -197,7 +203,7 @@ test('work that hits a deadlock runs once more, and leaves nothing double behind
         await tx.execute(sql`do $$ begin raise exception 'vast' using errcode = 'deadlock_detected'; end $$`);
       }
     });
-  await assert.rejects(work(2), denied(/vast/));
+  await assert.rejects(work(2), failed('40P01'));
   assert.deepEqual([attempts, (await listShops(a.member)).items.length], [2, 0]);
   attempts = 0;
   await work(1);

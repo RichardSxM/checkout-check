@@ -1,16 +1,16 @@
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { type Actor, Id, Refused, type Transaction, type Visit, withAgency } from './agency.server.ts';
-import { type END_REASONS, PERMISSION_KINDS, permissions } from './schema/agency.ts';
+import { type Actor, Id, Refused, type Transaction, typedText, type Visit, withAgency } from './agency.server.ts';
+import { addressBlocks, type END_REASONS, PERMISSION_KINDS, permissions } from './schema/agency.ts';
 import { findShop, lockActiveShop, stopScans } from './shop-guard.server.ts';
 
 const NewPermission = z.object({
   shopId: Id,
   kind: z.enum(PERMISSION_KINDS),
-  grantedByName: z.string().trim().min(1).max(200),
+  grantedByName: typedText(200).min(1),
   grantedOn: z.iso.date(),
   expiresOn: z.iso.date().optional(),
-  note: z.string().trim().max(2000).optional(),
+  note: typedText(2000).optional(),
 });
 
 /** Agencies and shops are Dutch, so a day starts and ends in Dutch time. */
@@ -29,24 +29,33 @@ export async function permissionState(
   tx: Transaction,
   shop: { id: string; baseUrl: string },
 ): Promise<PermissionState> {
-  const newest = async (condition: ReturnType<typeof eq>) => {
-    const [row] = await tx
-      .select({ permission: permissions, today })
-      .from(permissions)
-      .where(condition)
-      .orderBy(desc(permissions.number))
-      .limit(1);
-    return row;
-  };
-  const own = await newest(eq(permissions.shopId, shop.id));
-  // Also looks at archived shops, or adding the same shop again would undo the client's no.
-  const forAddress = await newest(eq(permissions.baseUrl, shop.baseUrl));
-
-  if ([own, forAddress].some((row) => row?.permission.endReason === 'withdrawn')) {
+  const [newest] = await tx
+    .select({ permission: permissions, today })
+    .from(permissions)
+    .where(eq(permissions.shopId, shop.id))
+    .orderBy(desc(permissions.number))
+    .limit(1);
+  if (newest?.permission.endReason === 'withdrawn' || (await isBlockedAddress(tx, shop.baseUrl))) {
     return { state: 'blocked', permission: null };
   }
-  const valid = own && !own.permission.endedAt && (!own.permission.expiresOn || own.permission.expiresOn >= own.today);
-  return valid ? { state: own.permission.kind, permission: own.permission } : { state: 'none', permission: null };
+  if (!newest) return { state: 'none', permission: null };
+  const { permission } = newest;
+  const valid = !permission.endedAt && (!permission.expiresOn || permission.expiresOn >= newest.today);
+  return valid ? { state: permission.kind, permission } : { state: 'none', permission: null };
+}
+
+const activeBlocks = (baseUrl: string) => and(eq(addressBlocks.baseUrl, baseUrl), isNull(addressBlocks.liftedAt));
+
+/** Counts blocks of archived shops too, or adding the same shop again would undo the client's no. */
+export async function isBlockedAddress(tx: Transaction, baseUrl: string): Promise<boolean> {
+  return (
+    (await tx.select({ id: addressBlocks.id }).from(addressBlocks).where(activeBlocks(baseUrl)).limit(1)).length > 0
+  );
+}
+
+/** The shop must be locked. Does nothing when this shop already blocks its address. */
+export async function blockAddress({ tx, agencyId }: Visit, shop: { id: string; baseUrl: string }) {
+  await tx.insert(addressBlocks).values({ agencyId, shopId: shop.id, baseUrl: shop.baseUrl }).onConflictDoNothing();
 }
 
 /** The shop must be locked. Gives false when there was nothing to end. */
@@ -72,6 +81,7 @@ export async function recordPermission(actor: Actor, input: z.input<typeof NewPe
     if (values.grantedOn > day.today) throw new Refused('date-in-future');
     if (values.expiresOn && values.expiresOn < day.today) throw new Refused('end-date-in-past');
     await endPermission(visit, shop.id, 'replaced');
+    await tx.update(addressBlocks).set({ liftedAt: sql`now()` }).where(activeBlocks(shop.baseUrl));
     const [permission] = await tx
       .insert(permissions)
       .values({ ...values, agencyId, baseUrl: shop.baseUrl, recordedBy: userId })
@@ -83,8 +93,9 @@ export async function recordPermission(actor: Actor, input: z.input<typeof NewPe
 export async function withdrawPermission(actor: Actor, input: { shopId: string }) {
   const shopId = Id.parse(input.shopId);
   return withAgency(actor, async (visit) => {
-    await lockActiveShop(visit.tx, shopId);
+    const shop = await lockActiveShop(visit.tx, shopId);
     if (!(await endPermission(visit, shopId, 'withdrawn'))) throw new Refused('nothing-to-withdraw');
+    await blockAddress(visit, shop);
     await stopScans(visit.tx, shopId, 'permission-withdrawn');
     return newestPermission(visit.tx, shopId);
   });

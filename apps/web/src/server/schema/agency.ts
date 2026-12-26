@@ -94,11 +94,31 @@ export const permissions = pgTable(
     foreignKey({ columns: [t.agencyId, t.shopId], foreignColumns: [shops.agencyId, shops.id] }).onDelete('cascade'),
     uniqueIndex('permissions_one_active').on(t.shopId).where(sql`${t.endedAt} is null`),
     index('permissions_shop').on(t.shopId, t.number),
-    index('permissions_address').on(t.agencyId, t.baseUrl, t.number),
     check('permissions_kind', sql`${t.kind} in ${oneOf(PERMISSION_KINDS)}`),
     check('permissions_end_reason', sql`${t.endReason} in ${oneOf(END_REASONS)}`),
     check('permissions_ended_together', sql`(${t.endedAt} is null) = (${t.endReason} is null)`),
     check('permissions_dates', sql`${t.expiresOn} >= ${t.grantedOn}`),
     onlyOwnAgency('permissions', t.agencyId),
+  ],
+);
+
+/** The addresses a client's no applies to. It follows the shop, so another address does not get around it. */
+export const addressBlocks = pgTable(
+  'address_blocks',
+  {
+    id: id(),
+    agencyId: uuid('agency_id').notNull(),
+    /** The shop it came from. It counts for every shop of this agency at the address. */
+    shopId: uuid('shop_id').notNull(),
+    baseUrl: text('base_url').notNull(),
+    createdAt: time('created_at').notNull().defaultNow(),
+    /** Filled when a new permission is recorded at this address. */
+    liftedAt: time('lifted_at'),
+  },
+  (t) => [
+    foreignKey({ columns: [t.agencyId, t.shopId], foreignColumns: [shops.agencyId, shops.id] }).onDelete('cascade'),
+    uniqueIndex('address_blocks_one_active').on(t.shopId, t.baseUrl).where(sql`${t.liftedAt} is null`),
+    index('address_blocks_address').on(t.agencyId, t.baseUrl).where(sql`${t.liftedAt} is null`),
+    onlyOwnAgency('address_blocks', t.agencyId),
   ],
 );

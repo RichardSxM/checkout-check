@@ -18,7 +18,7 @@ import { organization } from '../../src/server/schema/auth.ts';
 import { journeys } from '../../src/server/schema/journeys.ts';
 import { scans } from '../../src/server/schema/scans.ts';
 import { archiveShop, createShop, listArchivedShops, updateShop } from '../../src/server/shops.server.ts';
-import { denied, refused, t } from './database.ts';
+import { failed, refused, TRIGGER, t } from './database.ts';
 
 const given = { kind: 'written-permission', grantedByName: 'Klant Voorbeeld', grantedOn: '2026-01-01' } as const;
 const { steps } = demoJourney('https://shop.test', 'good');
@@ -184,7 +184,7 @@ test('AC-14: a second request gives back the scan that is already queued or runn
   const { id: _, ...copy } = first.scan;
   await assert.rejects(
     withAgency(s.member, ({ tx }) => tx.insert(scans).values(copy)),
-    denied(/scans_one_active/),
+    failed('23505', 'scans_one_active'),
   );
 });
 
@@ -197,12 +197,15 @@ test('AC-13: a scan keeps its version, and cannot mix two shops', async () => {
 
   const other = await createShop(s.member, { name: 'Andere', address: 'https://andere.test' });
   const { id: _, ...copy } = scan;
-  for (const mix of [{ shopId: other.id }, { journeyId: s.form }]) {
+  for (const [mix, limit] of [
+    [{ shopId: other.id }, 'scans_journey_fk'],
+    [{ journeyId: s.form }, 'scans_journey_version_fk'],
+  ] as const) {
     await assert.rejects(
       withAgency(s.member, ({ tx }) =>
         tx.insert(scans).values({ ...copy, status: 'cancelled', endedAt: new Date(), permissionId: null, ...mix }),
       ),
-      denied(/scans_journey(_version)?_fk/),
+      failed('23503', limit),
     );
   }
 });
@@ -216,25 +219,25 @@ test('AC-15: a result is saved once, completely or not at all, and never better 
   };
   const partial = await save({ completed: false, error: 'Stap 3 (click): knop niet gevonden' });
   assert.deepEqual([partial.scan.status, partial.scan.error], ['partial', 'Stap 3 (click): knop niet gevonden']);
-  const failed = await save({ completed: false, error: 'Stap 1 (goto): geen antwoord', checkpoints: [] });
-  assert.deepEqual([failed.scan.status, failed.findings.length], ['failed', 1]); // kept, without a page
-  assert.equal(failed.findings[0].checkpointId, null);
+  const early = await save({ completed: false, error: 'Stap 1 (goto): geen antwoord', checkpoints: [] });
+  assert.deepEqual([early.scan.status, early.findings.length], ['failed', 1]); // kept, without a page
+  assert.equal(early.findings[0].checkpointId, null);
 
-  await assert.rejects(saveScanResult(t.db, { scanId: failed.scan.id, result: result() }), refused('not-running'));
+  await assert.rejects(saveScanResult(t.db, { scanId: early.scan.id, result: result() }), refused('not-running'));
   const reopen = (values: object) => withAgency(s.member, ({ tx }) => tx.update(scans).set(values));
-  await assert.rejects(reopen({ status: 'queued', endedAt: null }), denied(/is final/));
+  await assert.rejects(reopen({ status: 'queued', endedAt: null }), failed(TRIGGER));
 
   const { scan: queued } = await requestScan(s.member, { journeyId: s.simple });
   await assert.rejects(saveScanResult(t.db, { scanId: queued.id, result: result() }), refused('not-running'));
   const straightToEnd = withAgency(s.member, ({ tx }) =>
     tx.update(scans).set({ status: 'finished', endedAt: new Date() }).where(eq(scans.id, queued.id)),
   );
-  await assert.rejects(straightToEnd, denied(/cannot go from queued to finished/));
+  await assert.rejects(straightToEnd, failed(TRIGGER));
 
   // The database refuses this number after the status was already changed, so nothing may stay behind.
   await startScan(t.db, { scanId: queued.id });
   const broken = result({ checkpoints: [{ ...checkpoint, screenshot: '', tabStops: 3_000_000_000 }] });
-  await assert.rejects(saveScanResult(t.db, { scanId: queued.id, result: broken }), denied(/out of range/));
+  await assert.rejects(saveScanResult(t.db, { scanId: queued.id, result: broken }), failed('22003'));
   assert.equal((await s.read(queued.id)).status, 'running');
 });
 

@@ -7,7 +7,12 @@ import { operators } from '../../src/server/schema/agency.ts';
 import * as auth from '../../src/server/schema/auth.ts';
 
 export const refused = (code: string) => ({ name: 'Refused', code });
-/** The database itself says no. Drizzle puts the reason in "cause". */
+/** The database says no to work of the app. The error only keeps the code and the name of the limit. */
+export const failed = (code: string, constraint?: string) => ({ name: 'DatabaseFailure', code, constraint });
+export const NOT_ALLOWED = '42501';
+/** Raised by our own triggers, such as "this row is final". */
+export const TRIGGER = 'P0001';
+/** The database says no to a direct query. Drizzle puts the reason in "cause". */
 export const denied = (reason: RegExp) => (error: Error) => reason.test(String((error.cause as Error)?.message));
 
 /**

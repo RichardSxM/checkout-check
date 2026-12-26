@@ -5,7 +5,7 @@ import { withAgency } from '../../src/server/agency.server.ts';
 import { getPermissions, recordPermission, withdrawPermission } from '../../src/server/permissions.server.ts';
 import { permissions, shops } from '../../src/server/schema/agency.ts';
 import { createShop } from '../../src/server/shops.server.ts';
-import { denied, refused, t } from './database.ts';
+import { denied, failed, NOT_ALLOWED, refused, TRIGGER, t } from './database.ts';
 
 /** A date in Dutch time, a number of days from today. */
 const day = (days: number) =>
@@ -45,11 +45,11 @@ test('AC-7: only the ending can change, and only once', async () => {
   await recordPermission(member, { ...given, shopId: shop.id });
   const change = (values: Partial<typeof permissions.$inferInsert>) =>
     withAgency(member, ({ tx }) => tx.update(permissions).set(values));
-  await assert.rejects(change({ grantedByName: 'Iemand anders' }), denied(/permission denied/));
+  await assert.rejects(change({ grantedByName: 'Iemand anders' }), failed(NOT_ALLOWED));
   await withdrawPermission(member, { shopId: shop.id });
-  await assert.rejects(change({ endedAt: null, endReason: null }), denied(/is final/));
-  await assert.rejects(change({ endReason: 'replaced' }), denied(/is final/));
-  await assert.rejects(change({ endedBy: member.userId, endedAt: new Date(0) }), denied(/is final/));
+  await assert.rejects(change({ endedAt: null, endReason: null }), failed(TRIGGER));
+  await assert.rejects(change({ endReason: 'replaced' }), failed(TRIGGER));
+  await assert.rejects(change({ endedBy: member.userId, endedAt: new Date(0) }), failed(TRIGGER));
   await assert.rejects(
     t.asOwner((db) =>
       db

@@ -5,7 +5,7 @@ import { withAgency } from '../../src/server/agency.server.ts';
 import { listJourneys, saveJourney } from '../../src/server/journeys.server.ts';
 import { journeys, journeyVersions } from '../../src/server/schema/journeys.ts';
 import { createShop } from '../../src/server/shops.server.ts';
-import { denied, refused, t } from './database.ts';
+import { denied, failed, NOT_ALLOWED, refused, t } from './database.ts';
 
 const { steps } = demoJourney('https://shop.test', 'good');
 
@@ -28,13 +28,13 @@ test('AC-12: only an operator can add or change a journey, also with a direct qu
   });
   await assert.rejects(
     withAgency(owner, ({ tx }) => tx.insert(journeys).values({ agencyId, shopId: input.shopId, name: 'x' })),
-    denied(/row-level security/),
+    failed(NOT_ALLOWED),
   );
   await assert.rejects(
     withAgency(owner, ({ tx }) =>
       tx.insert(journeyVersions).values({ agencyId, journeyId: journey.id, number: 9, steps: [], fillsForms: false }),
     ),
-    denied(/row-level security/),
+    failed(NOT_ALLOWED),
   );
   assert.deepEqual(
     (await listJourneys(member, input)).items.map((j) => j.name),
@@ -59,7 +59,7 @@ test('AC-13: a change makes a new version, and the old one stays exactly as it w
     [steps, short],
   );
   const change = withAgency(operator, ({ tx }) => tx.update(journeyVersions).set({ steps: [] }));
-  await assert.rejects(change, denied(/permission denied/));
+  await assert.rejects(change, failed(NOT_ALLOWED));
   await assert.rejects(
     t.asOwner((db) => db.update(journeyVersions).set({ steps: [] })),
     denied(/is final/),
@@ -74,6 +74,14 @@ test('unsafe or unclear steps, a used name and another shop are refused', async 
   await assert.rejects(save({ steps: [{ action: 'goto', path: 'https://elders.test/' }] }), refused('invalid-steps'));
   await assert.rejects(save({ steps: [...steps, steps[1]] }), refused('double-checkpoint'));
   await assert.rejects(save({ name: 'Bestellen' }), refused('name-in-use'));
+
+  // Postgres cannot store a zero character, wherever it is in the steps.
+  for (const step of [
+    { action: 'checkpoint', name: 'a\0b' },
+    { action: 'click', target: { text: 'a\0b' } },
+  ])
+    await assert.rejects(save({ steps: [step] }), { name: 'ZodError' });
+  await assert.rejects(save({ name: 'a\0b' }), { name: 'ZodError' });
 
   const other = await createShop(operator, { name: 'Andere', address: 'https://andere.test' });
   await assert.rejects(save({ shopId: other.id, journeyId: journey.id }), refused('not-found'));

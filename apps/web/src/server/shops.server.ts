@@ -1,12 +1,12 @@
 import { and, desc, eq, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { type Actor, Cursor, Id, PAGE_SIZE, page, Refused, withAgency } from './agency.server.ts';
-import { endPermission } from './permissions.server.ts';
+import { type Actor, Cursor, Id, PAGE_SIZE, page, Refused, typedText, withAgency } from './agency.server.ts';
+import { blockAddress, endPermission, isBlockedAddress, permissionState } from './permissions.server.ts';
 import { PLATFORMS, shops } from './schema/agency.ts';
 import { lockActiveShop, lockShop, stopScans } from './shop-guard.server.ts';
 
-const Name = z.string().trim().min(1).max(200);
-const NewShop = z.object({ name: Name, address: z.string().trim().max(2000), platform: z.enum(PLATFORMS).optional() });
+const Name = typedText(200).min(1);
+const NewShop = z.object({ name: Name, address: typedText(2000), platform: z.enum(PLATFORMS).optional() });
 const ChangedShop = NewShop.partial().extend({ shopId: Id, platform: z.enum(PLATFORMS).nullable().optional() });
 
 /** Keeps only scheme, host and port, so the same shop is always written the same way. */
@@ -25,15 +25,24 @@ export async function createShop(actor: Actor, input: z.input<typeof NewShop>) {
   });
 }
 
-/** Another address is another site, so the permission for the old one ends and its scans stop. */
+/**
+ * Another address is another site, so the permission for the old one ends and its scans stop.
+ * A client's no moves along with the shop. A shop without one cannot move to a blocked address,
+ * because after a typing mistake the block would follow it back to its own address.
+ */
 export async function updateShop(actor: Actor, input: z.input<typeof ChangedShop>) {
   const { shopId, name, address, platform } = ChangedShop.parse(input);
   const baseUrl = address === undefined ? undefined : toBaseUrl(address);
   return withAgency(actor, async (visit) => {
     const shop = await lockActiveShop(visit.tx, shopId);
+    const moves = baseUrl !== undefined && baseUrl !== shop.baseUrl;
+    const wasBlocked = moves && (await permissionState(visit.tx, shop)).state === 'blocked';
     const values = { name: name ?? shop.name, baseUrl: baseUrl ?? shop.baseUrl, platform };
     const [updated] = await visit.tx.update(shops).set(values).where(eq(shops.id, shopId)).returning();
-    if (updated.baseUrl !== shop.baseUrl) {
+    if (moves) {
+      // Only now, so "address in use" comes first and a withdrawal at the same moment is not missed.
+      if (wasBlocked) await blockAddress(visit, updated);
+      else if (await isBlockedAddress(visit.tx, updated.baseUrl)) throw new Refused('address-blocked');
       await endPermission(visit, shopId, 'address-changed');
       await stopScans(visit.tx, shopId, 'address-changed');
     }

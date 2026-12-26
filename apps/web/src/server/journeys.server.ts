@@ -1,7 +1,18 @@
 import { parseJourney } from '@checkout-check/scanner/journey.ts';
 import { and, desc, eq, isNull, lt, max } from 'drizzle-orm';
 import { z } from 'zod';
-import { type Actor, Cursor, Id, PAGE_SIZE, page, Refused, type Transaction, withAgency } from './agency.server.ts';
+import {
+  type Actor,
+  Cursor,
+  hasZeroCharacter,
+  Id,
+  PAGE_SIZE,
+  page,
+  Refused,
+  type Transaction,
+  typedText,
+  withAgency,
+} from './agency.server.ts';
 import { journeys, journeyVersions } from './schema/journeys.ts';
 import { findShop, lockActiveShop } from './shop-guard.server.ts';
 
@@ -9,8 +20,11 @@ const NewVersion = z.object({
   shopId: Id,
   /** Empty for a new journey. */
   journeyId: Id.optional(),
-  name: z.string().trim().min(1).max(200),
-  steps: z.array(z.unknown()).max(200),
+  name: typedText(200).min(1),
+  steps: z
+    .array(z.unknown())
+    .max(200)
+    .refine((steps) => !hasZeroCharacter(steps), 'Has a zero character'),
 });
 
 /** The scanner's own check, so the order safety rules stay in one place. */

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,13 +10,14 @@ import { scan as runScan } from '@checkout-check/scanner/scanner.ts';
 import type { Finding, ScanResult } from '@checkout-check/scanner/types.ts';
 import { eq } from 'drizzle-orm';
 import { withAgency } from '../../src/server/agency.server.ts';
-import { saveJourney } from '../../src/server/journeys.server.ts';
+import { listJourneys, saveJourney } from '../../src/server/journeys.server.ts';
 import { getPermissions, recordPermission, withdrawPermission } from '../../src/server/permissions.server.ts';
 import { getScan, listScans, requestScan, saveScanResult, startScan } from '../../src/server/scans.server.ts';
-import { permissions } from '../../src/server/schema/agency.ts';
+import { permissions, shops } from '../../src/server/schema/agency.ts';
 import { organization } from '../../src/server/schema/auth.ts';
+import { journeys } from '../../src/server/schema/journeys.ts';
 import { scans } from '../../src/server/schema/scans.ts';
-import { createShop, updateShop } from '../../src/server/shops.server.ts';
+import { archiveShop, createShop, listArchivedShops, updateShop } from '../../src/server/shops.server.ts';
 import { denied, refused, t } from './database.ts';
 
 const given = { kind: 'written-permission', grantedByName: 'Klant Voorbeeld', grantedOn: '2026-01-01' } as const;
@@ -307,4 +309,65 @@ test('AC-13, AC-15: a real scan of the demo shop reads back exactly as the scann
     await demo.close();
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('AC-9, AC-11, AC-16: a queued scan is checked once more when it starts', async () => {
+  // Written straight to the table, as if the action itself had missed this scan.
+  type Change = (s: Awaited<ReturnType<typeof shopWithJourneys>>) => Promise<unknown>;
+  const now = new Date();
+  const missed: Record<string, Change> = {
+    'agency-closed': (s) => t.db.update(organization).set({ closedAt: now }).where(eq(organization.id, s.id)),
+    'shop-archived': (s) => t.db.update(shops).set({ archivedAt: now }).where(eq(shops.id, s.shop.id)),
+    'address-changed': (s) => t.db.update(shops).set({ baseUrl: 'https://n.test' }).where(eq(shops.id, s.shop.id)),
+    'permission-withdrawn': (s) =>
+      t.db.update(permissions).set({ endedAt: now, endReason: 'withdrawn' }).where(eq(permissions.shopId, s.shop.id)),
+  };
+  for (const [reason, change] of Object.entries(missed)) {
+    const s = await shopWithJourneys();
+    await s.allow();
+    const { scan } = await requestScan(s.member, { journeyId: s.simple });
+    await t.asOwner(() => change(s));
+    const started = await startScan(t.db, { scanId: scan.id });
+    assert.deepEqual([started.status, started.stopReason, started.startedAt], ['cancelled', reason, null]);
+    assert.ok(started.endedAt);
+  }
+});
+
+test('AC-16: an archived shop or journey takes no new work', async () => {
+  const s = await shopWithJourneys();
+  await t.asOwner((db) => db.update(journeys).set({ archivedAt: new Date() }).where(eq(journeys.id, s.simple)));
+  await assert.rejects(requestScan(s.member, { journeyId: s.simple }), refused('not-found'));
+  await s.allow();
+  await archiveShop(s.owner, { shopId: s.shop.id });
+  await assert.rejects(requestScan(s.member, { journeyId: s.form }), refused('archived'));
+  await assert.rejects(updateShop(s.member, { shopId: s.shop.id, name: 'x' }), refused('archived'));
+  await assert.rejects(saveJourney(s.operator, { shopId: s.shop.id, name: 'x', steps }), refused('archived'));
+});
+
+test('a scan that does not exist is not found', async () => {
+  const s = await shopWithJourneys();
+  const scanId = randomUUID();
+  await assert.rejects(getScan(s.member, { scanId }), refused('not-found'));
+  await assert.rejects(startScan(t.db, { scanId }), refused('not-found'));
+  await assert.rejects(saveScanResult(t.db, { scanId, result: result() }), refused('not-found'));
+});
+
+test('the next page of journeys, scans and archived shops holds only older ones', async () => {
+  const s = await shopWithJourneys();
+  const other = await createShop(s.member, { name: 'Andere', address: 'https://andere.test' });
+  const older = await requestScan(s.member, { journeyId: s.simple });
+  await s.allow();
+  const newer = await requestScan(s.member, { journeyId: s.form });
+  const shopId = s.shop.id;
+  const ids = (list: { items: { id: string }[] }) => list.items.map((item) => item.id);
+
+  assert.deepEqual(ids(await listJourneys(s.member, { shopId })), [s.simple, s.form]);
+  assert.deepEqual(ids(await listJourneys(s.member, { shopId, cursor: s.simple })), [s.form]);
+  assert.deepEqual(ids(await listScans(s.member, { shopId })), [newer.scan.id, older.scan.id]);
+  assert.deepEqual(ids(await listScans(s.member, { cursor: newer.scan.id })), [older.scan.id]);
+  assert.deepEqual(ids(await listScans(s.member, { shopId: other.id })), []);
+
+  for (const id of [shopId, other.id]) await archiveShop(s.owner, { shopId: id });
+  assert.deepEqual(ids(await listArchivedShops(s.member)), [other.id, shopId]);
+  assert.deepEqual(ids(await listArchivedShops(s.member, { cursor: other.id })), [shopId]);
 });

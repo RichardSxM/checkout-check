@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { test } from 'node:test';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { withAgency } from '../../src/server/agency.server.ts';
 import { createAuth } from '../../src/server/auth.server.ts';
 import { operatorAccessLog, operators, shops } from '../../src/server/schema/agency.ts';
 import { member, organization, user } from '../../src/server/schema/auth.ts';
-import { createShop, listShops } from '../../src/server/shops.server.ts';
+import { createShop, listShops, updateShop } from '../../src/server/shops.server.ts';
 import { denied, refused, t } from './database.ts';
 
 const shop = { name: 'Theepotten', address: 'https://shop.test' };
@@ -153,4 +153,62 @@ test('Better Auth works with these tables, and cannot delete an agency', async (
   await assert.rejects(deleting, /Organization deletion is disabled/);
   await assert.rejects(t.db.delete(organization).where(eq(organization.id, a.id)), denied(/permission denied/));
   await assert.rejects(t.db.update(organization).set({ closedAt: null }), denied(/permission denied/));
+});
+
+test('AC-3: nobody but the app role can call our database functions, and only the ones it needs', async () => {
+  const { rows } = await t.asOwner(() =>
+    t.client.query<{ name: string; everyone: boolean; app: boolean; fixed: boolean }>(`
+      select p.proname as name, has_function_privilege('public', p.oid, 'execute') as everyone,
+        has_function_privilege('checkout_app', p.oid, 'execute') as app,
+        coalesce(array_to_string(p.proconfig, ',') like 'search_path=%', false) as fixed
+      from pg_proc p where p.pronamespace = 'public'::regnamespace`),
+  );
+  assert.ok(rows.length > 0);
+  for (const { name, everyone, fixed } of rows) assert.deepEqual([everyone, fixed], [false, true], name);
+  const refusedToApp = rows.filter((row) => !row.app).map((row) => row.name);
+  assert.deepEqual(refusedToApp.sort(), ['check_scan_step', 'keep_an_owner', 'purge_expired', 'refuse_change']);
+});
+
+test('AC-1: someone who left the agency is refused at once', async () => {
+  const a = await t.agency();
+  await createShop(a.member, shop);
+  await t.db.delete(member).where(and(eq(member.organizationId, a.id), eq(member.userId, a.member.userId)));
+  await assert.rejects(listShops(a.member), refused('no-access'));
+  await assert.rejects(listShops({ ...a.owner, agencyId: 'geen-id' }), { name: 'ZodError' });
+});
+
+test('AC-19: an owner who is also an operator keeps that role, and the visit is recorded', async () => {
+  const a = await t.agency();
+  await t.makeOperator(a.owner.userId);
+  const visit = await withAgency(a.owner, async ({ role, isOperator }) => ({ role, isOperator }));
+  assert.deepEqual(visit, { role: 'owner', isOperator: true });
+  const visits = await t.asOwner((db) => db.$count(operatorAccessLog, eq(operatorAccessLog.agencyId, a.id)));
+  assert.equal(visits, 1);
+});
+
+test('work that hits a deadlock runs once more, and leaves nothing double behind', async () => {
+  const a = await t.agency();
+  let attempts = 0;
+  const work = (deadlocks: number) =>
+    withAgency(a.member, async ({ tx }) => {
+      attempts++;
+      await tx.insert(shops).values({ agencyId: a.id, name: 'Theepotten', baseUrl: 'https://shop.test' });
+      if (attempts <= deadlocks) {
+        await tx.execute(sql`do $$ begin raise exception 'vast' using errcode = 'deadlock_detected'; end $$`);
+      }
+    });
+  await assert.rejects(work(2), denied(/vast/));
+  assert.deepEqual([attempts, (await listShops(a.member)).items.length], [2, 0]);
+  attempts = 0;
+  await work(1);
+  assert.deepEqual([attempts, (await listShops(a.member)).items.length], [2, 1]);
+});
+
+test('the platform of a shop can be set, kept and cleared', async () => {
+  const a = await t.agency();
+  const { id: shopId, platform } = await createShop(a.member, { ...shop, platform: 'shopify' });
+  assert.equal(platform, 'shopify');
+  assert.equal((await updateShop(a.member, { shopId, name: 'Kopjes' })).platform, 'shopify');
+  assert.equal((await updateShop(a.member, { shopId, platform: null })).platform, null);
+  await assert.rejects(createShop(a.member, { ...shop, platform: 'onbekend' as never }), { name: 'ZodError' });
 });

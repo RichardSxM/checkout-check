@@ -98,7 +98,7 @@ Agencies, people, shops, permissions, journeys, scans, findings and reports. Eac
   - [x] Archive, restore and delete for good, and the last owner rule (AC-9, AC-10, AC-16 to AC-18)
   - [x] Every table with agency data checked by itself, and the "same moment" checks on Neon (AC-1, AC-3, AC-9, AC-10, AC-14, AC-16, AC-18)
 - [x] Verify it: `/check verify data model`
-- [ ] Test it: `/test data model`
+- [x] Test it: `/test data model`
 - [ ] Review it (fresh model): `/check review data model`
 - [ ] Document it: `/document data model`
 

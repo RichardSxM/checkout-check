@@ -81,6 +81,17 @@ Links include the agency because row rules do not check links. Without that, a r
 
 **A client who withdraws has said no**, so all scans stop. A date that passes is not a no, so scans without forms may continue, as they may for a shop without any permission. The block follows the address, because otherwise adding the shop again would undo the client's no.
 
+**Update 2026-12-26: the block also follows the shop to a new address.** The [review](../../reviews/2026-12-26-feat-data-model.md) proved that a block could be lost by changing the address. The first version worked it out from permission rows, and those only know the address of the day they were recorded. It also compared permission numbers across shops, so a later withdrawal could be hidden by another shop's newer permission. A small table with blocked addresses solves both.
+
+| Runner up | Why not |
+|---|---|
+| Add an ended permission for the new address | It would be a record of something the client never gave, in a table that serves as proof |
+| Refuse to change the address of a blocked shop | A typing mistake could no longer be corrected, and the later withdrawal would still be hidden |
+| Keep a list of every address a shop had | It gives no answer for a shop that was only blocked through its address |
+| Also block the addresses from before the withdrawal | Another shop may use such an address by now, with a valid permission |
+
+A cross check by another AI model found that a typing mistake could carry a block to a shop whose client never said no. That is why a shop that is not blocked cannot move to a blocked address.
+
 ## Evidence: trial on 2026-12-25
 
 A small version of these rules ran in PGlite 0.6.4 (Postgres 19):

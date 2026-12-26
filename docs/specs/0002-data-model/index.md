@@ -31,7 +31,7 @@ Shops and permission
 - **AC-6**: An agency cannot have two active shops with the same web address. An archived shop does not count.
 - **AC-7**: Each permission stays on record with its kind, who gave it, the date, who recorded it, and when and why it ended. A shop has at most one that has not ended, and only the ending can be changed.
 - **AC-8**: A journey that fills in forms can only be scanned with a permission that is valid today. Past its end date, only scans without forms are possible.
-- **AC-9**: After a permission is withdrawn, every scan of that shop is refused until a new permission is recorded. Archiving the shop and adding the same address again does not get around this.
+- **AC-9**: After a permission is withdrawn, every scan of that shop is refused until a new permission is recorded. Changing its address, archiving it, or adding it again does not get around this, in any order. This covers its address at the withdrawal and every later one.
 - **AC-10**: Withdrawing a permission cancels queued scans and asks a running scan to stop.
 - **AC-11**: Changing a shop's web address ends its permission and stops its scans as in AC-10.
 
@@ -86,6 +86,7 @@ General rules:
 |---|---|---|
 | `shops` | `name`, `base_url`, `platform`?, `created_by`? person, `created_at`, `archived_at`?, `archived_by`? person | One active shop per agency and `base_url`. `base_url` holds only scheme, host and port |
 | `permissions` | `number` (counts up, given by the database), `shop_id`, `base_url`, `kind` (`own-site`, `written-permission`), `granted_by_name`, `granted_on`, `expires_on`?, `note`?, `recorded_by`? person, `created_at`, `ended_at`?, `ended_by`? person, `end_reason`? (`withdrawn`, `replaced`, `address-changed`) | One per shop that has not ended. `ended_at` and `end_reason` are filled together. `expires_on` is not before `granted_on`. Once ended, it can never be reopened |
+| `address_blocks` | `shop_id` (the shop it came from), `base_url`, `created_at`, `lifted_at`? | One per shop and `base_url` that is not lifted. Only `lifted_at` can be changed, from empty to a time |
 | `journeys` | `shop_id`, `name`, `created_at`, `archived_at`? | Name is unique among a shop's active journeys |
 | `journey_versions` | `journey_id`, `number`, `steps` (jsonb), `fills_forms`, `created_by`? person, `created_at` | Number is unique per journey. Never changed |
 | `scans` | `shop_id`, `journey_id`, `journey_version_id`, `permission_id`?, `base_url`, `status`, `requested_by`? person, `queued_at`, `started_at`?, `ended_at`?, `stop_requested_at`?, `stop_reason`?, `error`? | One per journey that is `queued` or `running`. An end status can never change |
@@ -118,10 +119,10 @@ A running scan that was asked to stop becomes `partial` or `failed`, with `stop_
 
 Worked out when needed, never stored. "Newest" means the highest `number`, which is given while the shop is locked.
 
-First look for a block. The shop is `blocked` (no scans) when one of these ended with `withdrawn`:
+First look for a block. The shop is `blocked` (no scans) when one of these is true:
 
-- the newest permission of the shop itself
-- the newest permission for the shop's current address, across all shops of this agency, archived ones too
+- the newest permission of the shop itself ended with `withdrawn`
+- `address_blocks` has a row for the shop's current address that is not lifted, from any shop of this agency, archived ones too
 
 Otherwise look at the shop's own newest permission:
 
@@ -131,9 +132,21 @@ Otherwise look at the shop's own newest permission:
 | Not ended, `expires_on` before today | `none`: scans without forms only |
 | Not ended, and no `expires_on` or today or later | Its `kind`: all scans |
 
-So changing the address of a blocked shop keeps it blocked, and adding the shop again does too. A new permission lifts the block for the shop it is recorded on.
+`address_blocks` remembers which addresses a client's no applies to. Three actions change it, each in its own transaction with the shop locked:
 
-**Limits:** the block ends when the archived shop is deleted for good after 30 days. Another address of the same shop, such as with or without `www`, counts as a different address.
+| Action | What happens to the blocks |
+|---|---|
+| `withdrawPermission` | Adds a block for the shop's current address |
+| `updateShop` with another address | Works out the state **before** it ends the permission or changes the address. When that is `blocked`, adds a block for the new address, and the block on the old address stays. When it is not `blocked` and the new address has a block, the move is refused with `address-blocked` and nothing changes |
+| `recordPermission` | Lifts every block on the shop's current address, from any shop of this agency. Blocks on other addresses stay |
+
+Adding a block that is already there and not lifted changes nothing.
+
+The refusal protects a shop with a valid permission: after a typing mistake, correcting the address would otherwise carry the block to its own address. For a real move, add a new shop at that address and record a permission there. `updateShop` looks for a block after it changed the address, in the same transaction, so "address already in use" comes first and a withdrawal at the same moment is not missed.
+
+So the block follows a shop to each new address, and adding the shop again at any of those addresses keeps it blocked. A new permission lifts the block for the shop it is recorded on and for that address. Another shop whose own newest permission was withdrawn stays blocked, also when it is restored later.
+
+**Limits:** a block on an address ends when the shop it came from is deleted for good, 30 days after it was archived. An address the shop never had, such as with or without `www`, counts as a different address. So does an address it only had before the withdrawal.
 
 ### Server functions in `apps/web/src/server/`
 
@@ -143,7 +156,7 @@ This feature builds these as plain functions with tests. Features 5 to 8 put scr
 |---|---|---|---|---|
 | `withAgency` | `userId`, `agencyId`, work | Result of the work | Member or operator | No access |
 | `createShop` | name, address, platform? | Shop | Member | Address already in use |
-| `updateShop` | shop, name?, address?, platform? | Shop | Member | Address already in use |
+| `updateShop` | shop, name?, address?, platform? | Shop | Member | Address already in use, address blocked |
 | `getPermissions` | shop | State, and the full history | Member | Not found |
 | `archiveShop`, `restoreShop` | shop | Shop | Owner | Address in use again, 30 days passed |
 | `recordPermission` | shop, kind, name, date, end date?, note? | Permission | Member | End date in the past, permission date in the future, archived |
@@ -176,6 +189,9 @@ This feature builds these as plain functions with tests. Features 5 to 8 put scr
 | `recordPermission` | `base_url` | The shop's address at that moment |
 | `recordPermission` | `ended_at` of the one before | Same transaction, reason `replaced` |
 | `recordPermission` | `granted_on` | Typed in, today or earlier |
+| `withdrawPermission` | `base_url` of the block | The shop's current address, which is also the permission's |
+| `updateShop` | `base_url` of the block | The new address, only when the shop was `blocked` before the change |
+| `recordPermission` | `lifted_at` | Database time, on the blocks for the shop's current address |
 | `saveJourney` | `baseUrl` for `parseJourney` | The shop's current address |
 | `saveJourney` | `permission` for `parseJourney` | Always `own-site`, only to check the steps. `requestScan` and `startScan` decide what may really run |
 | `saveJourney` | `name` for `parseJourney` | The journey's name |
@@ -199,6 +215,7 @@ This feature builds these as plain functions with tests. Features 5 to 8 put scr
 
 - **Locks are always taken in the same order: agency, shop, then the rest.** `enter_agency` and `enter_scan` take a shared lock on the agency (`FOR SHARE`). Actions that affect scanning (`requestScan`, `startScan`, `saveScanResult`, permission, address, archive) and `saveJourney` then lock the shop (`FOR NO KEY UPDATE`). Closing an agency takes the agency's own lock (`FOR NO KEY UPDATE`), so it waits for work in progress and new work waits for it.
 - `closed_at` and `archived_at` are read after the lock, at the normal `READ COMMITTED` level. `withAgency` tries once more after a deadlock.
+- Locking one shop is enough for the shared address blocks. Only the active shop at an address adds or lifts a block there, and the unique index on active shops allows one per agency. A second shop that moves or is added there waits or is refused. So the blocks depend on that index.
 - An ended permission cannot be changed, except emptying the person columns. A trigger guards this, because column rights alone would let a bug reopen it.
 - A check at the end of the transaction guards the last owner. It locks the agency, counts the owners, and skips an agency that is being deleted for good.
 - The rules that say "at most one" are unique indexes, not only checks in code.
@@ -218,7 +235,8 @@ Privacy law (GDPR) applies: these tables hold names and email addresses.
   - `operators` and `operator_access_log`: nothing. Only the database functions reach them.
 - **Database functions** that work with the owner's rights have a fixed `search_path` and can only be called by the app role: `enter_agency`, `enter_scan`, `is_operator`, `log_operator_visit`, `close_agency`, `restore_agency`, `list_closed_agencies`. The purge function can only be called by the owner for now. Feature 7 lets its hourly run call it.
 - **Limit of this protection:** it stops forgotten filters and wrong ids. It does not stop someone who can run their own SQL as the app role, because they could set the agency themselves. So all queries go through Drizzle with parameters, never pasted text.
-- Logs hold ids, never names, email addresses or notes.
+- Logs hold ids, never names, email addresses or notes. A raw database error holds the query with everything that was typed in. So `transact` replaces each database error it does not know with one that keeps only the error code and the name of the constraint, without the original as its `cause`.
+- Typed text with a zero character is refused by Zod, because Postgres cannot store it. This includes every text inside a journey's `steps`.
 
 ### Configuration required
 
@@ -241,6 +259,14 @@ In PGlite, on every push. Its standard user skips all row rules, so every test f
 - A permission is recorded, expires, is withdrawn and is replaced, with a journey with and without forms at each step, verifies **AC-7**, **AC-8**, **AC-9**
 - An ended permission or scan cannot be reopened, verifies **AC-7**, **AC-15**
 - Withdraw, archive, add the same address again, and the scan is refused until a new permission, verifies **AC-9**
+- Withdraw, change address, archive, add the new address, and the scan is refused. The same for the old address, verifies **AC-9**
+- Withdraw, archive, add the same address again, change the new shop's address, and the scan is refused, verifies **AC-9**
+- A restored shop withdraws after another shop at that address had a newer permission. Archive it, add the address again, and the scan is refused, verifies **AC-9**
+- A shop with a valid permission moves to a blocked address and is refused, and its permission and scans stay as they were. A blocked shop may make the same move, verifies **AC-9**, **AC-11**
+- A new permission lifts the block for its own address and not for the shop's earlier one, verifies **AC-9**
+- For every agency table, a member of A tries to add a row for B and to change B's rows with direct queries, verifies **AC-1**
+- A table whose rule lets any row be added (`with check (true)`) is noticed by the check on new tables, verifies **AC-1**
+- A database error on a note with a name in it shows neither, verifies the logging rule
 - A scan is asked to stop but completes, and another ends after its agency closed, verifies **AC-15**, **AC-16**
 - Withdraw, change address and archive while one scan is queued and one is running, verifies **AC-10**, **AC-11**, **AC-16**
 - A member tries to save a journey through the app and with a direct query, verifies **AC-12**
@@ -270,6 +296,13 @@ Tracer Bullet: first one thin path through every layer, then widen it.
 8. [x] Add archive, close and restore with their lists, stopping scans on both, the purge with `db:purge`, deleting a person and the last owner rule, satisfies **AC-9**, **AC-10**, **AC-16**, **AC-17**, **AC-18**
 9. [x] Extend the separation test so it finds every table with `agency_id` by itself and fails when one has no rules, add the double click checks to `pnpm db:check`, and run it, satisfies **AC-1**, **AC-3**, **AC-9**, **AC-10**, **AC-14**, **AC-16**, **AC-18**
 
+After the review of 2026-12-26:
+
+10. [ ] Add `address_blocks` with its row rules, column rights and a trigger that keeps a lifted block lifted, use it in `permissionState`, `withdrawPermission`, `updateShop` and `recordPermission`, and test every order of steps above. No old rows need copying, because no database holds real permissions yet, satisfies **AC-9**
+11. [ ] Let the check on new tables read both sides of every permissive rule, `USING` and `WITH CHECK`. Each side that is set must compare the agency, and at least one must be set. Also try direct adds and changes across agencies on every agency table, satisfies **AC-1**
+12. [ ] Clean unknown database errors in `transact` and refuse the zero character in typed text and journey steps, satisfies the logging rule in the security model
+13. [ ] Migrate Neon's development branch and run `pnpm db:check` again, satisfies **AC-1**, **AC-3**, **AC-9**
+
 ## Consequences
 
 **Positive**:
@@ -285,6 +318,8 @@ Tracer Bullet: first one thin path through every layer, then widen it.
 - Link columns that include the agency make the tables wider and the migrations longer.
 - PGlite runs Postgres 19 and Neon runs 18, so `pnpm db:check` stays needed before a merge that changes the database.
 - Members who find a broken journey must wait for you.
+- A shop that is not blocked cannot move to a blocked address. You add a new shop there instead.
+- A wrong address typed for a blocked shop becomes blocked too, until a permission is recorded there.
 - The last owner of a closed agency can only delete their account after the agency is gone, at most 30 days later.
 - Neon can still restore deleted data for up to 6 hours, and later our own backups for 30 days. The privacy statement (feature 17) must say so.
 
@@ -296,6 +331,7 @@ Tracer Bullet: first one thin path through every layer, then widen it.
 ## Follow-up
 
 - [ ] Feature 5: create an agency together with its first owner, and explain why a last owner cannot delete their account yet.
+- [ ] Feature 5: delete an account in one transaction that locks the person's agencies first, in order of id, and tries once more after a deadlock. A plain delete locks shops before the agency and could get stuck against a scan request.
 - [ ] Feature 14: archive a journey.
 - [ ] Feature 7: add scan tokens and progress, call `startScan` when a queued scan starts, let a running scan see `stop_requested_at`, and call the purge every hour. The purge must delete the screenshots before the rows.
 - [ ] Feature 15: limit Better Auth's roles to owner and member, because it also offers admin.

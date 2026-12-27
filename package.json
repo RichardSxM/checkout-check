@@ -15,7 +15,13 @@
     "lint": "biome check --error-on-warnings",
     "format": "biome check --write",
     "dev": "pnpm --filter @checkout-check/web dev",
-    "build": "pnpm --filter @checkout-check/web build"
+    "build": "pnpm --filter @checkout-check/web build",
+    "db:generate": "pnpm --filter @checkout-check/web db:generate",
+    "db:migrate": "pnpm --filter @checkout-check/web db migrate",
+    "db:setup": "pnpm --filter @checkout-check/web db setup",
+    "db:check": "pnpm --filter @checkout-check/web db check",
+    "db:operator": "pnpm --filter @checkout-check/web db operator",
+    "db:purge": "pnpm --filter @checkout-check/web db purge"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Dutch web app for agencies. For now it is one page that shows whether the database can be reached.
+The Dutch web app for agencies. For now it has one page, which shows whether the database can be reached, and the server functions for agencies, shops, permissions, journeys and scans. No screen uses those yet.
 
 ## Stack
 
@@ -10,12 +10,17 @@ TanStack Start with React 19, Vite and Nitro. Drizzle with `pg` on Neon Postgres
 
 ## Key files
 
-| File                             | Owns                                                                      |
-| -------------------------------- | ------------------------------------------------------------------------- |
-| `src/routes/`                    | The pages, one file per route. `__root.tsx` is the HTML around every page |
-| `src/server/db.server.ts`        | The database connection and the check of `DATABASE_URL`                   |
-| `src/server/status.functions.ts` | The server function the home page calls                                   |
-| `vite.config.ts`                 | The build, and loading `.env` for the server                              |
+| File                                                              | Owns                                                                                   |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `src/routes/`                                                     | The pages, one file per route. `__root.tsx` is the HTML around every page              |
+| `src/server/db.server.ts`                                         | The database connection and the check of `DATABASE_URL`                                |
+| `src/server/agency.server.ts`                                     | `withAgency`, the only way to agency data, plus `transact` and `Refused`               |
+| `src/server/{shops,permissions,journeys,scans,closing}.server.ts` | The actions on each part, and `shop-guard.server.ts` with the shop lock                |
+| `src/server/schema/`                                              | The tables. `rules.ts` holds the row rules every agency table uses                     |
+| `drizzle/`                                                        | The migrations, generated ones and hand written SQL for functions, rights and triggers |
+| `scripts/`                                                        | The `pnpm db:` commands and the checks that need the real Neon                         |
+| `src/server/status.functions.ts`                                  | The server function the home page calls                                                |
+| `vite.config.ts`                                                  | The build, and loading `.env` for the server                                           |
 
 ## Commands
 
@@ -25,6 +30,13 @@ pnpm build
 pnpm --filter @checkout-check/web start         # run the built app
 pnpm --filter @checkout-check/web typecheck
 node --test apps/web/test/db.test.ts            # needs no real database
+node --test apps/web/test/data.test.ts          # all data tests in PGlite, no real database
+pnpm db:generate                                # new migration after a change in schema/
+pnpm db:migrate                                 # runs migrations on Neon development
+pnpm db:setup                                   # gives checkout_app a password and fills apps/web/.env
+pnpm db:check                                   # roles, separation and locks on Neon development
+pnpm db:operator <email>                        # makes an existing person an operator
+pnpm db:purge                                   # deletes what was archived or closed over 30 days ago
 ```
 
 ## Conventions
@@ -33,13 +45,19 @@ node --test apps/web/test/db.test.ts            # needs no real database
 - Check the input of every server function and route with Zod.
 - Never put a secret in a name that starts with `VITE_`, because Vite sends those to the browser.
 - Never print `DATABASE_URL` or show a database error to a visitor. Log the reason on the server.
+- Reach agency data only through `withAgency`. `startScan` and `saveScanResult` are the exception, they use `enter_scan`.
+- Every new table with `agency_id` needs `onlyOwnAgency` and its rights for `checkout_app` in the same change. The app never gets the right to delete from it. A test fails without the rules.
+- Take locks in the same order everywhere: agency, shop, then the rest. PGlite has one connection, so only `pnpm db:check` proves locks.
+- Say no with `Refused` and a code. Never log a raw database error, because it holds what someone typed.
 - Locally, use the Neon `development` branch with made up data, never production data.
 
 ## Gotchas
 
 - `src/routeTree.gen.ts` is generated. Never edit it by hand, but do commit it.
 - Neon closes idle connections when it goes to sleep. The `error` listener on the pool stops that from crashing the app.
-- The app still signs in as the database owner. Feature 3 adds the limited role.
+- The app signs in as `checkout_app`, which owns nothing. The owner's address sits in `.env.owner` in the root folder and is only for the `db:` commands.
+- Tests run on Postgres 19 (PGlite) and Neon runs 18.
+- `drizzle-kit` doesn't write functions, triggers or rights. Add those in a custom migration: `pnpm db:generate --custom --name <name>`.
 
 ## Agent skills
 
@@ -56,5 +74,6 @@ node --test apps/web/test/db.test.ts            # needs no real database
 ## Related specs
 
 - [0001 Stack and architecture](../../docs/specs/0001-stack-and-architecture/index.md)
+- [0002 Data model](../../docs/specs/0002-data-model/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

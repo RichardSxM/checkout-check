@@ -98,6 +98,7 @@ Agencies, people, shops, permissions, journeys, scans, findings and reports. Eac
   - [x] Archive, restore and delete for good, and the last owner rule (AC-9, AC-10, AC-16 to AC-18)
   - [x] Every table with agency data checked by itself, and the "same moment" checks on Neon (AC-1, AC-3, AC-9, AC-10, AC-14, AC-16, AC-18)
   - [x] Repairs from the review: a block follows a shop to a new address, no names in database errors, wider checks between agencies, then `pnpm db:check` again (AC-1, AC-3, AC-9)
+  - [x] After the review of the repairs: `http` and `https` count as one address (AC-6, AC-9)
 - [x] Verify it: `/check verify data model`
 - [x] Test it: `/test data model`
 - [x] Review it (fresh model): `/check review data model` ([findings](../reviews/2026-12-26-feat-data-model.md), [the repairs](../reviews/2026-12-26-feat-data-model-repairs.md))

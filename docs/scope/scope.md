@@ -25,7 +25,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | D | Demo shop & tests | Already built | existing |
 | 1 | Stack & architecture | Foundation | done |
 | 2 | Coding standards & tooling | Foundation | done |
-| 3 | Data model | Foundation | in-progress |
+| 3 | Data model | Foundation | done |
 | 4 | Design system & UI foundation | Foundation | planned |
 | 5 | Sign in & agency account | Slice 1 | planned |
 | 6 | Shops & permission | Slice 1 | planned |
@@ -87,7 +87,7 @@ Extend the current `AGENTS.md` to cover the web app, and add linting, formatting
 
 code in `biome.json`, `.github/workflows/checks.yml`, `AGENTS.md`
 
-### 3. Data model · in-progress
+### 3. Data model · done
 Agencies, people, shops, permissions, journeys, scans, findings and reports. Each agency may only ever see its own data.
 **Done when:** every later slice fits without a breaking change, and a test proves one agency cannot read another agency's data.
 - [x] Design it (spec): `/architect data model`

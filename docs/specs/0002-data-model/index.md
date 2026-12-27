@@ -1,7 +1,7 @@
 # 0002. Data model for agencies, shops and scans
 
 **Date**: 2026-12-25
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

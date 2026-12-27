@@ -1,4 +1,4 @@
-# Verify: data model · spec 0002 · updated 2026-12-26
+# Verify: data model · spec 0002 · updated 2026-12-27
 
 _Steps derived from spec 0002 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones._
 
@@ -20,10 +20,10 @@ There are no screens yet, so most steps are commands. Use the Neon `development`
 
 After the repairs of the review:
 
-- [ ] `pnpm db:generate` → "No schema changes", with `address_blocks` included → AC-9
-- [ ] `pnpm db:migrate`, then `pnpm db:check` → six lines that start with "ok" → AC-1, AC-3, AC-9
-- [ ] `node --test apps/web/test/data/blocks.test.ts` → no failures: a block follows a shop in every order of steps, and a database error shows no names or notes → AC-9, AC-11
-- [ ] `node --test apps/web/test/data/separation.test.ts` → no failures: an open rule for writing is noticed, and no table takes a row for another agency → AC-1
+- [x] `pnpm db:generate` → "No schema changes", with `address_blocks` included → AC-9
+- [x] `pnpm db:migrate`, then `pnpm db:check` → seven lines that start with "ok", one of them for a move and a withdrawal at the same moment → AC-1, AC-3, AC-6, AC-9
+- [x] `node --test apps/web/test/data/blocks.test.ts` → no failures: a block follows a shop in every order of steps and however the address is typed, and a database error shows no names or notes → AC-9, AC-11
+- [x] `node --test apps/web/test/data/separation.test.ts` → no failures: an open rule for writing is noticed, and no table takes a row for another agency → AC-1
 
 ## Where values come from
 
@@ -33,10 +33,11 @@ Each value below has a test that changes its source.
 |---|---|---|---|
 | Person and agency | Use your own person with another agency's id | "no-access" | `agencies` |
 | "Today" | End a permission today, then yesterday, in Dutch time | Valid today, not the day after | `permissions` |
-| Shop address | Type capitals, a path, port 443 or no `https://` | One fixed form, or refused | `agencies` |
+| Shop address | Type capitals, a path, port 443, a dot at the end or no `https://` | One fixed form, or refused | `agencies` |
 | Date of permission | Type a date in the future | Refused | `permissions` |
 | Address of a permission | Record one, then change the shop's address | The old address stays on record | `permissions`, `scans` |
 | Address of a block | Withdraw, then change the address twice | All three addresses are blocked | `blocks` |
+| Site of a block | After a no at `https`, add the same address with `http` | Blocked there too | `blocks` |
 | Block on a new address | Move a shop that is not blocked to a blocked address | "address-blocked", and nothing changes | `blocks` |
 | When a block is lifted | Record a permission at the second address | Lifted there, the first stays blocked | `blocks` |
 | End of the permission before | Record a second one | The first ends with "replaced" | `permissions` |

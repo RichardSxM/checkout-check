@@ -5,10 +5,10 @@ import pg from 'pg';
 import { type Actor, Refused, transact, withAgency } from '../src/server/agency.server.ts';
 import { closeAgency } from '../src/server/closing.server.ts';
 import { saveJourney } from '../src/server/journeys.server.ts';
-import { recordPermission, withdrawPermission } from '../src/server/permissions.server.ts';
+import { getPermissions, recordPermission, withdrawPermission } from '../src/server/permissions.server.ts';
 import { requestScan } from '../src/server/scans.server.ts';
 import { user } from '../src/server/schema/auth.ts';
-import { createShop } from '../src/server/shops.server.ts';
+import { createShop, updateShop } from '../src/server/shops.server.ts';
 import type { Agency, Context } from './check.ts';
 import { ownerAddress } from './owner.ts';
 
@@ -42,6 +42,9 @@ async function together<T>(owner: pg.Client, lock: string, id: string, actions: 
   }
 }
 const SHOP = 'select 1 from shops where id = $1 for no key update';
+const BLOCK_AND_ARCHIVE = `
+  with gone as (update shops set archived_at = now() where id = $1 returning agency_id, id, base_url)
+  insert into address_blocks (agency_id, shop_id, base_url) select * from gone`;
 const AGENCY = 'select 1 from organization where id = $1 for no key update';
 
 async function shopWithJourney({ member, operator }: Agency) {
@@ -108,6 +111,28 @@ async function withdrawAndScan({ owner, newAgency }: Context) {
   }
 }
 
+async function withdrawAndMove({ owner, newAgency }: Context) {
+  for (const withdrawFirst of [true, false]) {
+    const agency = await newAgency();
+    const { shopId, permission } = await shopWithJourney(agency);
+    await recordPermission(agency.member, permission);
+    const withdraw = () => withdrawPermission(agency.member, { shopId });
+    const move = () => updateShop(agency.owner, { shopId, address: 'https://verhuisd.test' });
+    const actions = withdrawFirst ? [withdraw, move] : [move, withdraw];
+    const refused = refusals(await together<unknown>(owner, SHOP, shopId, actions));
+    // A move that comes first already ended the permission, and the person who withdraws is told so.
+    assert.deepEqual(refused, withdrawFirst ? [] : ['nothing-to-withdraw']);
+    assert.equal((await getPermissions(agency.member, { shopId })).state, withdrawFirst ? 'blocked' : 'none');
+  }
+
+  // Another shop moves to the address while the no there is still being saved.
+  const { member, ...agency } = await newAgency();
+  const { shopId } = await shopWithJourney({ member, ...agency });
+  const other = await createShop(member, { name: 'Controle', address: 'https://ander.test' });
+  const move = () => updateShop(member, { shopId: other.id, address: 'http://moment.test' });
+  assert.deepEqual(refusals(await together<unknown>(owner, BLOCK_AND_ARCHIVE, shopId, [move])), ['address-blocked']);
+}
+
 async function closeDuringWork({ owner, newAgency }: Context) {
   const agency = await newAgency();
   const { member } = agency;
@@ -139,5 +164,6 @@ export const atTheSameMoment = {
   'two requests give one scan (AC-14)': sameScanTwice,
   'two owners cannot both leave (AC-18)': twoOwnersLeave,
   'a withdrawal never misses a new scan (AC-9, AC-10)': withdrawAndScan,
+  'a move never misses a withdrawal (AC-9)': withdrawAndMove,
   'closing an agency never misses work in progress (AC-16)': closeDuringWork,
 };

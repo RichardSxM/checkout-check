@@ -64,6 +64,30 @@ test('AC-9: a block follows the shop, and stays on every address it had since', 
   assert.equal(await s.state(await s.add('https://ander.test')), 'none');
 });
 
+test('AC-9: a block holds however the address is typed', async () => {
+  const s = await actions();
+  await s.archive(await s.addBlocked(FIRST));
+  for (const address of ['http://shop.test', 'https://shop.test.', 'http://SHOP.test./winkel']) {
+    const again = await s.add(address);
+    assert.equal(await s.state(again), 'blocked', address);
+    await s.archive(again);
+  }
+  const other = await s.add(SECOND);
+  await assert.rejects(s.move(other, 'http://shop.test'), refused('address-blocked'));
+  assert.equal(await s.state(await s.add('https://shop.test:8443')), 'none'); // another port is another site
+});
+
+test('AC-9: a permission lifts the block for http and https together', async () => {
+  const s = await actions();
+  const shop = await s.addBlocked(FIRST);
+  await s.move(shop, 'http://shop.test');
+  assert.equal(await s.state(shop), 'blocked');
+  await s.allow(shop);
+  assert.equal(await s.state(shop), 'own-site');
+  await s.archive(shop);
+  assert.equal(await s.state(await s.add(FIRST)), 'none');
+});
+
 test('AC-9: a shop that is only blocked by its address takes the block along', async () => {
   const s = await actions();
   await s.archive(await s.addBlocked(FIRST));

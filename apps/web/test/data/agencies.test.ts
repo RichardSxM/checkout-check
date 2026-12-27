@@ -86,7 +86,9 @@ test('AC-6: an agency has one active shop per web address, however it is typed',
   const a = await t.agency();
   const first = await createShop(a.member, { name: 'Een', address: ' HTTPS://Shop.test:443/winkel?x=1 ' });
   assert.equal(first.baseUrl, 'https://shop.test');
-  await assert.rejects(createShop(a.member, shop), refused('address-in-use'));
+  for (const address of ['https://shop.test', 'http://shop.test', 'https://shop.test.']) {
+    await assert.rejects(createShop(a.member, { ...shop, address }), refused('address-in-use'));
+  }
   await createShop(a.member, { ...shop, address: 'https://www.shop.test' }); // counts as another address
 
   await withAgency(a.owner, ({ tx }) => tx.update(shops).set({ archivedAt: new Date() }).where(eq(shops.id, first.id)));

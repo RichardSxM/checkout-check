@@ -28,10 +28,10 @@ Keeping agencies apart
 
 Shops and permission
 
-- **AC-6**: An agency cannot have two active shops with the same web address. An archived shop does not count.
+- **AC-6**: An agency cannot have two active shops with the same web address. An archived shop does not count. The same address with `http` and with `https` is one address.
 - **AC-7**: Each permission stays on record with its kind, who gave it, the date, who recorded it, and when and why it ended. A shop has at most one that has not ended, and only the ending can be changed.
 - **AC-8**: A journey that fills in forms can only be scanned with a permission that is valid today. Past its end date, only scans without forms are possible.
-- **AC-9**: After a permission is withdrawn, every scan of that shop is refused until a new permission is recorded. Changing its address, archiving it, or adding it again does not get around this, in any order. This covers its address at the withdrawal and every later one.
+- **AC-9**: After a permission is withdrawn, every scan of that shop is refused until a new permission is recorded. Changing its address, archiving it, or adding it again does not get around this, in any order. This covers its address at the withdrawal and every later one, with `http` and with `https`.
 - **AC-10**: Withdrawing a permission cancels queued scans and asks a running scan to stop.
 - **AC-11**: Changing a shop's web address ends its permission and stops its scans as in AC-10.
 
@@ -84,7 +84,7 @@ General rules:
 
 | Table | Fields (optional ones marked ?) | Limits |
 |---|---|---|
-| `shops` | `name`, `base_url`, `platform`?, `created_by`? person, `created_at`, `archived_at`?, `archived_by`? person | One active shop per agency and `base_url`. `base_url` holds only scheme, host and port |
+| `shops` | `name`, `base_url`, `platform`?, `created_by`? person, `created_at`, `archived_at`?, `archived_by`? person | One active shop per agency and site (`base_url` without `http://` or `https://`). `base_url` holds only scheme, host and port |
 | `permissions` | `number` (counts up, given by the database), `shop_id`, `base_url`, `kind` (`own-site`, `written-permission`), `granted_by_name`, `granted_on`, `expires_on`?, `note`?, `recorded_by`? person, `created_at`, `ended_at`?, `ended_by`? person, `end_reason`? (`withdrawn`, `replaced`, `address-changed`) | One per shop that has not ended. `ended_at` and `end_reason` are filled together. `expires_on` is not before `granted_on`. Once ended, it can never be reopened |
 | `address_blocks` | `shop_id` (the shop it came from), `base_url`, `created_at`, `lifted_at`? | One per shop and `base_url` that is not lifted. Only `lifted_at` can be changed, from empty to a time |
 | `journeys` | `shop_id`, `name`, `created_at`, `archived_at`? | Name is unique among a shop's active journeys |
@@ -122,7 +122,7 @@ Worked out when needed, never stored. "Newest" means the highest `number`, which
 First look for a block. The shop is `blocked` (no scans) when one of these is true:
 
 - the newest permission of the shop itself ended with `withdrawn`
-- `address_blocks` has a row for the shop's current address that is not lifted, from any shop of this agency, archived ones too
+- `address_blocks` has a row for the shop's current address (with `http` or `https`) that is not lifted, from any shop of this agency, archived ones too
 
 Otherwise look at the shop's own newest permission:
 
@@ -141,6 +141,8 @@ Otherwise look at the shop's own newest permission:
 | `recordPermission` | Lifts every block on the shop's current address, from any shop of this agency. Blocks on other addresses stay |
 
 Adding a block that is already there and not lifted changes nothing.
+
+Blocks are looked up and lifted by site: host and port, without `http://` or `https://`. Another port is another site.
 
 The refusal protects a shop with a valid permission: after a typing mistake, correcting the address would otherwise carry the block to its own address. For a real move, add a new shop at that address and record a permission there. `updateShop` looks for a block after it changed the address, in the same transaction, so "address already in use" comes first and a withdrawal at the same moment is not missed.
 
@@ -185,7 +187,7 @@ This feature builds these as plain functions with tests. Features 5 to 8 put scr
 | Every action | The person | Input `userId`. Feature 5 takes it from the session |
 | Every action | The agency | Input `agencyId`, checked by `enter_agency` against `member` or `operators` |
 | Every action | "Today" | Database time in `Europe/Amsterdam` |
-| `createShop`, `updateShop` | `base_url` | Origin of the typed address, made by `new URL()`. Only `http` and `https`. When the result equals the current address, nothing ends |
+| `createShop`, `updateShop` | `base_url` | Origin of the typed address, made by `new URL()`. Only `http` and `https`. A dot at the end of the host is removed. When the result equals the current address, nothing ends |
 | `recordPermission` | `base_url` | The shop's address at that moment |
 | `recordPermission` | `ended_at` of the one before | Same transaction, reason `replaced` |
 | `recordPermission` | `granted_on` | Typed in, today or earlier |
@@ -215,7 +217,7 @@ This feature builds these as plain functions with tests. Features 5 to 8 put scr
 
 - **Locks are always taken in the same order: agency, shop, then the rest.** `enter_agency` and `enter_scan` take a shared lock on the agency (`FOR SHARE`). Actions that affect scanning (`requestScan`, `startScan`, `saveScanResult`, permission, address, archive) and `saveJourney` then lock the shop (`FOR NO KEY UPDATE`). Closing an agency takes the agency's own lock (`FOR NO KEY UPDATE`), so it waits for work in progress and new work waits for it.
 - `closed_at` and `archived_at` are read after the lock, at the normal `READ COMMITTED` level. `withAgency` tries once more after a deadlock.
-- Locking one shop is enough for the shared address blocks. Only the active shop at an address adds or lifts a block there, and the unique index on active shops allows one per agency. A second shop that moves or is added there waits or is refused. So the blocks depend on that index.
+- Locking one shop is enough for the shared address blocks. Only the active shop at an address adds or lifts a block there, and the unique index on active shops allows one per agency and site, so also one for `http` and `https` together. A second shop that moves or is added there waits or is refused. So the blocks depend on that index.
 - An ended permission cannot be changed, except emptying the person columns. A trigger guards this, because column rights alone would let a bug reopen it.
 - A check at the end of the transaction guards the last owner. It locks the agency, counts the owners, and skips an agency that is being deleted for good.
 - The rules that say "at most one" are unique indexes, not only checks in code.
@@ -263,6 +265,7 @@ In PGlite, on every push. Its standard user skips all row rules, so every test f
 - Withdraw, archive, add the same address again, change the new shop's address, and the scan is refused, verifies **AC-9**
 - A restored shop withdraws after another shop at that address had a newer permission. Archive it, add the address again, and the scan is refused, verifies **AC-9**
 - A shop with a valid permission moves to a blocked address and is refused, and its permission and scans stay as they were. A blocked shop may make the same move, verifies **AC-9**, **AC-11**
+- After a no at `https`, the same address with `http` or a dot at the end is blocked too, and one permission lifts both, verifies **AC-9**
 - A new permission lifts the block for its own address and not for the shop's earlier one, verifies **AC-9**
 - For every agency table, a member of A tries to add a row for B and to change B's rows with direct queries, verifies **AC-1**
 - A table whose rule lets any row be added (`with check (true)`) is noticed by the check on new tables, verifies **AC-1**
@@ -280,6 +283,7 @@ On Neon's development branch, with `pnpm db:check`, using made up agencies that 
 - The app role owns no tables, cannot bypass the rules and cannot read across agencies, verifies **AC-1**, **AC-3**
 - Two connections start the same scan, and two owners leave, at the same moment, verifies **AC-14**, **AC-18**
 - A withdrawal and a new scan at the same moment never leave a scan that may run, verifies **AC-9**, **AC-10**
+- A withdrawal and a move at the same moment, and a move to an address whose block is still being saved, never lose the block, verifies **AC-9**
 - An agency closes while a shop is added and a permission is recorded, and nothing is left active, verifies **AC-16**
 
 ## Build plan
@@ -302,6 +306,10 @@ After the review of 2026-12-26:
 11. [x] Let the check on new tables read both sides of every permissive rule, `USING` and `WITH CHECK`. Each side that is set must compare the agency, and at least one must be set. Also try direct adds and changes across agencies on every agency table, satisfies **AC-1**
 12. [x] Clean unknown database errors in `transact` and refuse the zero character in typed text and journey steps, satisfies the logging rule in the security model
 13. [x] Migrate Neon's development branch and run `pnpm db:check` again, satisfies **AC-1**, **AC-3**, **AC-9**
+
+After the review of the repairs:
+
+14. [x] Count `http` and `https` as one site in the block and in the index on active shops, remove a dot at the end of the host, add the move and withdrawal case to `pnpm db:check`, migrate Neon's development branch and run it, satisfies **AC-6**, **AC-9**
 
 ## Consequences
 

@@ -1,7 +1,7 @@
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { type Actor, Id, Refused, type Transaction, typedText, type Visit, withAgency } from './agency.server.ts';
-import { addressBlocks, type END_REASONS, PERMISSION_KINDS, permissions } from './schema/agency.ts';
+import { addressBlocks, type END_REASONS, PERMISSION_KINDS, permissions, siteOf } from './schema/agency.ts';
 import { findShop, lockActiveShop, stopScans } from './shop-guard.server.ts';
 
 const NewPermission = z.object({
@@ -44,7 +44,8 @@ export async function permissionState(
   return valid ? { state: permission.kind, permission } : { state: 'none', permission: null };
 }
 
-const activeBlocks = (baseUrl: string) => and(eq(addressBlocks.baseUrl, baseUrl), isNull(addressBlocks.liftedAt));
+const activeBlocks = (baseUrl: string) =>
+  and(eq(siteOf(addressBlocks.baseUrl), siteOf(baseUrl)), isNull(addressBlocks.liftedAt));
 
 /** Counts blocks of archived shops too, or adding the same shop again would undo the client's no. */
 export async function isBlockedAddress(tx: Transaction, baseUrl: string): Promise<boolean> {

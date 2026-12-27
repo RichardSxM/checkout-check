@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { type SQLWrapper, sql } from 'drizzle-orm';
 import { bigint, check, date, foreignKey, index, pgTable, text, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { organization, user } from './auth.ts';
 import { id, oneOf, onlyOwnAgency, person, time } from './rules.ts';
@@ -13,6 +13,9 @@ export const PLATFORMS = [
   'custom',
   'other',
 ] as const;
+
+/** Host and port. The same address with http and with https is one site, for shops and for a client's no. */
+export const siteOf = (baseUrl: SQLWrapper | string) => sql<string>`split_part(${baseUrl}, '://', 2)`;
 
 /** You and anyone else who runs the product. Only the database functions can read this. */
 export const operators = pgTable('operators', {
@@ -59,7 +62,7 @@ export const shops = pgTable(
   },
   (t) => [
     unique('shops_agency_id').on(t.agencyId, t.id),
-    uniqueIndex('shops_active_address').on(t.agencyId, t.baseUrl).where(sql`${t.archivedAt} is null`),
+    uniqueIndex('shops_active_address').on(t.agencyId, siteOf(t.baseUrl)).where(sql`${t.archivedAt} is null`),
     check('shops_base_url', sql`${t.baseUrl} ~ '^https?://[^/?#@[:space:]]+$'`),
     check('shops_platform', sql`${t.platform} in ${oneOf(PLATFORMS)}`),
     onlyOwnAgency('shops', t.agencyId),
@@ -118,7 +121,7 @@ export const addressBlocks = pgTable(
   (t) => [
     foreignKey({ columns: [t.agencyId, t.shopId], foreignColumns: [shops.agencyId, shops.id] }).onDelete('cascade'),
     uniqueIndex('address_blocks_one_active').on(t.shopId, t.baseUrl).where(sql`${t.liftedAt} is null`),
-    index('address_blocks_address').on(t.agencyId, t.baseUrl).where(sql`${t.liftedAt} is null`),
+    index('address_blocks_address').on(t.agencyId, siteOf(t.baseUrl)).where(sql`${t.liftedAt} is null`),
     onlyOwnAgency('address_blocks', t.agencyId),
   ],
 );

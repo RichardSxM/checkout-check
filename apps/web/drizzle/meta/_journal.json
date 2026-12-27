@@ -71,6 +71,13 @@
       "when": 1798299554873,
       "tag": "0009_address_block_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798341109364,
+      "tag": "0010_one_site",
+      "breakpoints": true
     }
   ]
 }

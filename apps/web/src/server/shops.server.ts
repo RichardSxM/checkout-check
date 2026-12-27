@@ -13,6 +13,7 @@ const ChangedShop = NewShop.partial().extend({ shopId: Id, platform: z.enum(PLAT
 function toBaseUrl(address: string): string {
   const url = URL.parse(address);
   if (!url || !['http:', 'https:'].includes(url.protocol)) throw new Refused('invalid-address');
+  url.hostname = url.hostname.replace(/\.+$/, ''); // a dot at the end leads to the same site
   return url.origin;
 }
 

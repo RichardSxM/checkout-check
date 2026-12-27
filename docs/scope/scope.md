@@ -102,7 +102,7 @@ Agencies, people, shops, permissions, journeys, scans, findings and reports. Eac
 - [x] Verify it: `/check verify data model`
 - [x] Test it: `/test data model`
 - [x] Review it (fresh model): `/check review data model` ([findings](../reviews/2026-12-26-feat-data-model.md), [the repairs](../reviews/2026-12-26-feat-data-model-repairs.md))
-- [ ] Document it: `/document data model`
+- [x] Document it: `/document data model`
 
 spec [0002](../specs/0002-data-model/index.md) · code in `apps/web/src/server/`, `apps/web/drizzle/`, `apps/web/scripts/`
 

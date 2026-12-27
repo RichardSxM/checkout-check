@@ -10,33 +10,80 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as VoorbeeldenRouteRouteImport } from './routes/voorbeelden/route'
+import { Route as VoorbeeldenIndexRouteImport } from './routes/voorbeelden/index'
+import { Route as VoorbeeldenFoutRouteImport } from './routes/voorbeelden/fout'
+import { Route as VoorbeeldenTweedeRouteImport } from './routes/voorbeelden/tweede'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VoorbeeldenRouteRoute = VoorbeeldenRouteRouteImport.update({
+  id: '/voorbeelden',
+  path: '/voorbeelden',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VoorbeeldenIndexRoute = VoorbeeldenIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => VoorbeeldenRouteRoute,
+} as any)
+const VoorbeeldenFoutRoute = VoorbeeldenFoutRouteImport.update({
+  id: '/fout',
+  path: '/fout',
+  getParentRoute: () => VoorbeeldenRouteRoute,
+} as any)
+const VoorbeeldenTweedeRoute = VoorbeeldenTweedeRouteImport.update({
+  id: '/tweede',
+  path: '/tweede',
+  getParentRoute: () => VoorbeeldenRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/voorbeelden': typeof VoorbeeldenRouteRouteWithChildren
+  '/voorbeelden/fout': typeof VoorbeeldenFoutRoute
+  '/voorbeelden/tweede': typeof VoorbeeldenTweedeRoute
+  '/voorbeelden/': typeof VoorbeeldenIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/voorbeelden/fout': typeof VoorbeeldenFoutRoute
+  '/voorbeelden/tweede': typeof VoorbeeldenTweedeRoute
+  '/voorbeelden': typeof VoorbeeldenIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/voorbeelden': typeof VoorbeeldenRouteRouteWithChildren
+  '/voorbeelden/fout': typeof VoorbeeldenFoutRoute
+  '/voorbeelden/tweede': typeof VoorbeeldenTweedeRoute
+  '/voorbeelden/': typeof VoorbeeldenIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/voorbeelden'
+    | '/voorbeelden/fout'
+    | '/voorbeelden/tweede'
+    | '/voorbeelden/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/voorbeelden/fout' | '/voorbeelden/tweede' | '/voorbeelden'
+  id:
+    | '__root__'
+    | '/'
+    | '/voorbeelden'
+    | '/voorbeelden/fout'
+    | '/voorbeelden/tweede'
+    | '/voorbeelden/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  VoorbeeldenRouteRoute: typeof VoorbeeldenRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +95,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/voorbeelden': {
+      id: '/voorbeelden'
+      path: '/voorbeelden'
+      fullPath: '/voorbeelden'
+      preLoaderRoute: typeof VoorbeeldenRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/voorbeelden/': {
+      id: '/voorbeelden/'
+      path: '/'
+      fullPath: '/voorbeelden/'
+      preLoaderRoute: typeof VoorbeeldenIndexRouteImport
+      parentRoute: typeof VoorbeeldenRouteRoute
+    }
+    '/voorbeelden/fout': {
+      id: '/voorbeelden/fout'
+      path: '/fout'
+      fullPath: '/voorbeelden/fout'
+      preLoaderRoute: typeof VoorbeeldenFoutRouteImport
+      parentRoute: typeof VoorbeeldenRouteRoute
+    }
+    '/voorbeelden/tweede': {
+      id: '/voorbeelden/tweede'
+      path: '/tweede'
+      fullPath: '/voorbeelden/tweede'
+      preLoaderRoute: typeof VoorbeeldenTweedeRouteImport
+      parentRoute: typeof VoorbeeldenRouteRoute
+    }
   }
 }
 
+interface VoorbeeldenRouteRouteChildren {
+  VoorbeeldenFoutRoute: typeof VoorbeeldenFoutRoute
+  VoorbeeldenTweedeRoute: typeof VoorbeeldenTweedeRoute
+  VoorbeeldenIndexRoute: typeof VoorbeeldenIndexRoute
+}
+
+const VoorbeeldenRouteRouteChildren: VoorbeeldenRouteRouteChildren = {
+  VoorbeeldenFoutRoute: VoorbeeldenFoutRoute,
+  VoorbeeldenTweedeRoute: VoorbeeldenTweedeRoute,
+  VoorbeeldenIndexRoute: VoorbeeldenIndexRoute,
+}
+
+const VoorbeeldenRouteRouteWithChildren =
+  VoorbeeldenRouteRoute._addFileChildren(VoorbeeldenRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  VoorbeeldenRouteRoute: VoorbeeldenRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

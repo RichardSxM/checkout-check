@@ -1,7 +1,7 @@
 # 0003. Design system and base components
 
 **Date**: 2026-12-27
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
@@ -221,15 +221,15 @@ By hand: read `design.md` next to `styles.css` and the example page, verifies **
 
 Tracer Bullet: first one component through every layer, from colour value to the check on GitHub, then the rest.
 
-1. [ ] Add Tailwind, React Aria and the font, `styles.css` with all values, and Biome's setting for Tailwind's CSS, satisfies **AC-3**, **AC-4**
-2. [ ] Add `Button`, the example page and a first test that starts the app, runs our scanner on it and presses the button by keyboard. Try a bare React Aria dialog here too, to learn early whether the scanner stays silent on it, satisfies **AC-8**, **AC-15**, **AC-16**
-3. [ ] Add the tests for contrast, loose colours and outside requests, satisfies **AC-2**, **AC-3**, **AC-4**
-4. [ ] Add `PageFrame` in `__root.tsx` with the skip link, menu and focus after a move, the other two example pages, the "not found" and error pages, `Breadcrumbs` and `TextLink`, satisfies **AC-5**, **AC-6**, **AC-7**, **AC-13**
-5. [ ] Add `Form`, the fields and `ErrorSummary` with an example form, satisfies **AC-8**, **AC-9**, **AC-10**
-6. [ ] Add `Message`, `StatusLabel`, `Progress` and `EmptyState`, satisfies **AC-11**, **AC-13**
-7. [ ] Add `ConfirmDialog` and `DataTable`, satisfies **AC-8**, **AC-12**, **AC-14**
-8. [ ] Extend the scanner journey and add the tests for size, narrow screens, large text, high contrast and movement, satisfies **AC-9**, **AC-14**, **AC-16**
-9. [ ] Write `apps/web/design.md` from what was built, satisfies **AC-1**
+1. [x] Add Tailwind, React Aria and the font, `styles.css` with all values, and Biome's setting for Tailwind's CSS, satisfies **AC-3**, **AC-4**
+2. [x] Add `Button`, the example page and a first test that starts the app, runs our scanner on it and presses the button by keyboard. Try a bare React Aria dialog here too, to learn early whether the scanner stays silent on it, satisfies **AC-8**, **AC-15**, **AC-16**
+3. [x] Add the tests for contrast, loose colours and outside requests, satisfies **AC-2**, **AC-3**, **AC-4**
+4. [x] Add `PageFrame` in `__root.tsx` with the skip link, menu and focus after a move, the other two example pages, the "not found" and error pages, `Breadcrumbs` and `TextLink`, satisfies **AC-5**, **AC-6**, **AC-7**, **AC-13**
+5. [x] Add `Form`, the fields and `ErrorSummary` with an example form, satisfies **AC-8**, **AC-9**, **AC-10**
+6. [x] Add `Message`, `StatusLabel`, `Progress` and `EmptyState`, satisfies **AC-11**, **AC-13**
+7. [x] Add `ConfirmDialog` and `DataTable`, satisfies **AC-8**, **AC-12**, **AC-14**
+8. [x] Extend the scanner journey and add the tests for size, narrow screens, large text, high contrast and movement, satisfies **AC-9**, **AC-14**, **AC-16**
+9. [x] Write `apps/web/design.md` from what was built, satisfies **AC-1**
 10. [ ] Follow the VoiceOver steps in `verify.md`, write down what is wrong and fix it, satisfies **AC-17**
 
 ## Consequences

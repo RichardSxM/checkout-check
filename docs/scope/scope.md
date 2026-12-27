@@ -111,17 +111,17 @@ The look, layout and base components, in Dutch. This product sells accessibility
 **Done when:** `design.md` covers type, colour, spacing and components, and every base component meets WCAG 2.2 AA by keyboard and in our own scanner.
 - [x] Design it (spec): `/architect design system & UI foundation`
 - [ ] Build it: `/develop design system & UI foundation`
-  - [ ] One button through every layer: colours, font, example page, our scanner and the first checks on GitHub (AC-2, AC-3, AC-4, AC-8, AC-15, AC-16)
-  - [ ] The page frame with menu, focus after a move, and the "not found" and error pages (AC-5, AC-6, AC-7, AC-13)
-  - [ ] Forms with a summary of mistakes (AC-8, AC-9, AC-10)
-  - [ ] Messages, status labels, progress, the table and the confirm dialog (AC-8, AC-11 to AC-14)
+  - [x] One button through every layer: colours, font, example page, our scanner and the first checks on GitHub (AC-2, AC-3, AC-4, AC-8, AC-15, AC-16)
+  - [x] The page frame with menu, focus after a move, and the "not found" and error pages (AC-5, AC-6, AC-7, AC-13)
+  - [x] Forms with a summary of mistakes (AC-8, AC-9, AC-10)
+  - [x] Messages, status labels, progress, the table and the confirm dialog (AC-8, AC-11 to AC-14)
   - [ ] The full scanner journey, checks for size, zoom and contrast mode, `design.md`, and your VoiceOver session (AC-1, AC-9, AC-14, AC-16, AC-17)
 - [ ] Verify it: `/check verify design system & UI foundation`
 - [ ] Test it: `/test design system & UI foundation`
 - [ ] Review it (fresh model): `/check review design system & UI foundation`
 - [ ] Document it: `/document design system & UI foundation`
 
-spec [0003](../specs/0003-design-system/index.md)
+spec [0003](../specs/0003-design-system/index.md) · code in `apps/web/src/components/`, `apps/web/src/styles.css`, `apps/web/design.md`
 
 ## Slice 1: Scan a shop online
 

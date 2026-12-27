@@ -27,6 +27,7 @@ pnpm lint                        # Biome: lint, formatting and import order
 pnpm format                      # fix what Biome can fix safely
 pnpm dev                         # the web app on localhost:3000, needs apps/web/.env
 pnpm build
+pnpm db:check                    # checks on Neon development, run before merging a database change
 ```
 
 ## Specs

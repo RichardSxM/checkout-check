@@ -20,7 +20,7 @@ function set(message: ShownMessage | null) {
 
 /**
  * Shows one message at the top of the page, in place of the one before it. It stays until the person closes it or goes
- * to another page. With `afterMove` it waits for the next page and shows there.
+ * to another page. With `afterMove` it waits until the address changes and shows then.
  */
 export function showMessage(kind: MessageKind, text: string, { afterMove = false } = {}): void {
   // On the server this would be shared between visitors.
@@ -32,11 +32,11 @@ export function showMessage(kind: MessageKind, text: string, { afterMove = false
 
 export const closeMessage = () => set(null);
 
-/** `PageFrame` calls this when another page has opened. */
-export function messagesAfterMove(): void {
+/** `PageFrame` calls this after a move. One within the same page, such as to another filter, removes no message. */
+export function messagesAfterMove(pathChanged: boolean): void {
   const next = afterNextMove;
   afterNextMove = null;
-  if (next || current) set(next);
+  if (next || (pathChanged && current)) set(next);
 }
 
 function subscribe(listener: () => void) {

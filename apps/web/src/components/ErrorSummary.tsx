@@ -3,8 +3,8 @@ import { WENT_WRONG } from '../page-title.ts';
 import { Icon } from './Icon.tsx';
 
 export interface Mistake {
-  /** The name of the field, which is also the `id` of its control. */
-  field: string;
+  /** The name of the field, which is also the `id` of its control. Leave it out when no single field is wrong. */
+  field?: string;
   message: string;
 }
 
@@ -34,17 +34,21 @@ export function ErrorSummary({ mistakes, ref }: { mistakes: Mistake[]; ref?: Ref
       </h2>
       <ul>
         {mistakes.map(({ field, message }) => (
-          <li key={field}>
-            <a
-              href={`#${field}`}
-              onClick={(event) => {
-                event.preventDefault();
-                focusField(field);
-              }}
-              className="inline-flex min-h-11 min-w-11 items-center text-problem underline underline-offset-4 hover:decoration-2"
-            >
-              {message}
-            </a>
+          <li key={field ?? message}>
+            {field === undefined ? (
+              <p className="py-2">{message}</p>
+            ) : (
+              <a
+                href={`#${field}`}
+                onClick={(event) => {
+                  event.preventDefault();
+                  focusField(field);
+                }}
+                className="inline-flex min-h-11 min-w-11 items-center text-problem underline underline-offset-4 hover:decoration-2"
+              >
+                {message}
+              </a>
+            )}
           </li>
         ))}
       </ul>

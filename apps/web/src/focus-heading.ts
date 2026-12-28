@@ -8,11 +8,10 @@ export function focusHeading(options?: FocusOptions): void {
 
 /**
  * For after an action that can remove the button it came from. The browser then drops focus altogether, and this puts it
- * on the `h1`. It waits a moment, because the page may still be drawing. Gives back how to call it off.
+ * on the `h1`. It waits a moment, because the page may still be drawing.
  */
-export function rescueFocus(): () => void {
-  const timer = setTimeout(() => {
+export function rescueFocus(): void {
+  setTimeout(() => {
     if (!document.activeElement || document.activeElement === document.body) focusHeading();
   }, 100);
-  return () => clearTimeout(timer);
 }

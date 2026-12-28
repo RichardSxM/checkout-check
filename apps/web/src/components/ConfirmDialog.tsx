@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useState } from 'react';
 import { Dialog } from 'react-aria-components/Dialog';
 import { Heading } from 'react-aria-components/Heading';
 import { Modal, ModalOverlay } from 'react-aria-components/Modal';
@@ -26,18 +26,10 @@ export interface ConfirmDialogProps {
 export function ConfirmDialog(props: ConfirmDialogProps) {
   const { isOpen, onClose, destructive = false } = props;
   const [busy, setBusy] = useState(false);
-  const wasOpen = useRef(false);
 
-  // React Aria gives focus back to the button that opened the dialog, unless that one is gone.
-  useEffect(() => {
-    if (isOpen) {
-      wasOpen.current = true;
-      return;
-    }
-    if (!wasOpen.current) return;
-    wasOpen.current = false;
-    return rescueFocus();
-  }, [isOpen]);
+  // React Aria gives focus back to the button that opened the dialog, unless that one is gone. This runs when the dialog
+  // closes, and also when it leaves the page while open, such as together with the row it deletes.
+  useEffect(() => (isOpen ? rescueFocus : undefined), [isOpen]);
 
   return (
     <ModalOverlay

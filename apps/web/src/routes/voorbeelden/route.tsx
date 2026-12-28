@@ -9,6 +9,7 @@ export const Route = createFileRoute('/voorbeelden')({
       menu: [
         { label: 'Onderdelen', to: '/voorbeelden' },
         { label: 'Tweede pagina', to: '/voorbeelden/tweede' },
+        { label: 'Theewinkel', to: '/voorbeelden/winkel/$winkel', params: { winkel: 'theewinkel' } },
       ],
       account: { label: 'Account', to: '/voorbeelden/tweede' },
     };

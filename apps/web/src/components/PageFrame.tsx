@@ -28,10 +28,11 @@ export function PageFrame({ children }: { children: ReactNode }) {
 
   useEffect(
     () =>
-      router.subscribe('onRendered', ({ pathChanged }) => {
+      router.subscribe('onRendered', ({ pathChanged, hrefChanged }) => {
+        // Loading the same page again is not a move.
+        if (hrefChanged) messagesAfterMove(pathChanged);
         if (!pathChanged) return;
         setOpen(false);
-        messagesAfterMove();
         focusHeading({ preventScroll: true });
       }),
     [router],
@@ -40,15 +41,23 @@ export function PageFrame({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!open) return;
     const close = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      // Anywhere else on the page, Escape is not about the menu.
+      if (event.key !== 'Escape' || !header.current?.contains(document.activeElement)) return;
       setOpen(false);
-      header.current?.querySelector<HTMLElement>('#menuknop')?.focus();
+      header.current.querySelector<HTMLElement>('#menuknop')?.focus();
     };
     document.addEventListener('keydown', close);
     return () => document.removeEventListener('keydown', close);
   }, [open]);
 
-  const current = currentItem(menu, pathname);
+  const items = menu.map((item) => ({
+    ...item,
+    address: router.buildLocation({ to: item.to, params: item.params ?? {} }).pathname,
+  }));
+  const current = currentItem(
+    items.map((item) => item.address),
+    pathname,
+  );
   return (
     <>
       <a
@@ -81,12 +90,19 @@ export function PageFrame({ children }: { children: ReactNode }) {
               </div>
               <nav id="menu" aria-label="Hoofdmenu" className={`max-md:w-full ${open ? '' : 'max-md:hidden'}`}>
                 <ul className="flex flex-wrap max-md:flex-col max-md:items-start md:gap-2">
-                  {menu.map(({ label, to }) => (
-                    <li key={to}>
+                  {items.map(({ label, to, params, address }) => (
+                    <li key={address}>
                       <Link
                         to={to}
+                        params={params ?? {}}
                         activeOptions={EXACT}
-                        aria-current={to === current ? 'page' : undefined}
+                        aria-current={address === current ? 'page' : undefined}
+                        onClick={(event) => {
+                          // A move closes the menu, but this one goes nowhere. With a key held it opens a new tab.
+                          if (!open || address !== pathname || event.metaKey || event.ctrlKey || event.shiftKey) return;
+                          setOpen(false);
+                          focusHeading();
+                        }}
                         className={BAR_LINK}
                       >
                         {label}
@@ -98,7 +114,12 @@ export function PageFrame({ children }: { children: ReactNode }) {
             </>
           )}
           {account && (
-            <Link to={account.to} activeOptions={EXACT} className={`${BAR_LINK} md:ml-auto`}>
+            <Link
+              to={account.to}
+              params={account.params ?? {}}
+              activeOptions={EXACT}
+              className={`${BAR_LINK} md:ml-auto`}
+            >
               {account.label}
             </Link>
           )}

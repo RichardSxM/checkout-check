@@ -54,7 +54,8 @@ export function MessageArea() {
   // A closed message goes at once, before focus moves.
   const now = message && shown?.id === message.id ? shown : null;
   return (
-    <div className={now ? 'sticky top-0 z-10 bg-page py-4' : undefined} data-messages>
+    // Not sticky: it would cover the control that has focus.
+    <div className={now ? 'pt-4' : undefined} data-messages>
       <Message role="status" message={now?.kind === 'problem' ? null : now} />
       <Message role="alert" message={now?.kind === 'problem' ? now : null} />
     </div>

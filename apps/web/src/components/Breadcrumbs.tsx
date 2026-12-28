@@ -6,9 +6,9 @@ export function Breadcrumbs({ parents, current }: { parents: PageLink[]; current
   return (
     <nav aria-label="Kruimelpad">
       <ol className="flex flex-wrap items-center gap-x-2">
-        {parents.map(({ label, to }) => (
-          <li key={to} className="flex items-center gap-2">
-            <TextLink to={to} className="inline-flex min-h-11 min-w-11 items-center">
+        {parents.map(({ label, to, params }) => (
+          <li key={label} className="flex items-center gap-2">
+            <TextLink to={to} params={params ?? {}} className="inline-flex min-h-11 min-w-11 items-center">
               {label}
             </TextLink>
             <span aria-hidden="true">/</span>

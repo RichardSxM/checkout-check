@@ -1,6 +1,5 @@
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import { Form as AriaForm } from 'react-aria-components/Form';
-import { showMessage } from '../messages.ts';
 import { FormBusy } from './Button.tsx';
 import { ErrorSummary, type Mistake } from './ErrorSummary.tsx';
 
@@ -10,8 +9,20 @@ const Mistakes = createContext<Mistake[]>([]);
 export const useMistake = (field: string): string | undefined =>
   useContext(Mistakes).find((mistake) => mistake.field === field)?.message;
 
+const FAILED: Mistake[] = [
+  { message: 'Het versturen is niet gelukt. Wat je hebt ingevuld staat er nog. Probeer het opnieuw.' },
+];
+
+/** Checks often find several mistakes in one field. One at a time is enough. */
+const firstOfEach = (mistakes: Mistake[]) =>
+  mistakes.filter(
+    ({ field, message }, i) =>
+      mistakes.findIndex((other) => other.field === field && (field || other.message === message)) === i,
+  );
+
 export interface FormProps {
-  /** Checks and sends what was typed. Give back the mistakes, in the order of the form, or an empty list. */
+  /** Checks and sends what was typed. Give back the mistakes, in the order of the form, or an empty list.
+   * Only the first one of each field shows. */
   onSubmit: (data: FormData) => Mistake[] | Promise<Mistake[]>;
   children: ReactNode;
 }
@@ -33,17 +44,18 @@ export function Form({ onSubmit, children }: FormProps) {
     if (sending.current) return;
     sending.current = true;
     setBusy(true);
+    let found: Mistake[];
     try {
-      const found = await onSubmit(new FormData(form));
-      setMistakes(found);
-      if (found.length) setAttempt((before) => before + 1);
+      found = firstOfEach(await onSubmit(new FormData(form)));
     } catch (error) {
       console.error(error);
-      showMessage('problem', 'Het versturen is niet gelukt. Wat je hebt ingevuld staat er nog. Probeer het opnieuw.');
-    } finally {
-      sending.current = false;
-      setBusy(false);
+      // In the list and not as a message, because the top of the page can be far away.
+      found = FAILED;
     }
+    setMistakes(found);
+    if (found.length) setAttempt((before) => before + 1);
+    sending.current = false;
+    setBusy(false);
   }
 
   return (

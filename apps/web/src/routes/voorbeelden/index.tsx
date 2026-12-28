@@ -33,6 +33,7 @@ function Examples() {
       <Buttons />
       <Messages />
       <ExampleForm />
+      <FailingForm />
       <Part title="Labels en voortgang">
         <ul className="flex flex-wrap gap-2">
           {Object.values(SCAN_STATUS).map(({ word, tone }) => (
@@ -51,6 +52,7 @@ function Examples() {
         </EmptyState>
       </Part>
       <Dialogs />
+      <Rows />
     </div>
   );
 }
@@ -123,7 +125,10 @@ function ExampleForm() {
         onSubmit={async () => {
           await wait();
           return [
+            { message: 'Je kunt nu geen winkel toevoegen. Verwijder er eerst een.' },
             { field: 'winkeladres', message: 'Vul een adres in dat begint met https://' },
+            // The second mistake of one field doesn't show.
+            { field: 'winkeladres', message: 'Dit adres is te kort' },
             { field: 'platform', message: 'Kies een platform' },
             { field: 'toestemming', message: 'Kies wie toestemming gaf' },
             { field: 'akkoord', message: 'Bevestig dat je de winkel mag testen' },
@@ -171,6 +176,27 @@ function ExampleForm() {
         <Button id="versturen" type="submit">
           Winkel bewaren
         </Button>
+      </Form>
+    </Part>
+  );
+}
+
+/** Fails the first time and works after that. */
+function FailingForm() {
+  const [tried, setTried] = useState(false);
+  return (
+    <Part title="Formulier dat eerst mislukt">
+      <Form
+        onSubmit={async () => {
+          await wait();
+          setTried(true);
+          if (!tried) throw new Error('Expected: this form fails the first time');
+          showMessage('success', 'Het rapport is bewaard.');
+          return [];
+        }}
+      >
+        <TextField name="rapportnaam" label="Naam van het rapport" />
+        <Button type="submit">Rapport bewaren</Button>
       </Form>
     </Part>
   );
@@ -259,5 +285,47 @@ function Dialogs() {
         <p>Dit lukt in dit voorbeeld nooit, zodat je ziet wat er dan gebeurt.</p>
       </ConfirmDialog>
     </Part>
+  );
+}
+
+/** Each row has its own dialog, which leaves the page together with its row. */
+function Rows() {
+  const [reports, setReports] = useState(['november', 'oktober']);
+  return (
+    <Part title="Lijst met een venster per rij">
+      {reports.length > 0 && (
+        <ul className="grid gap-4">
+          {reports.map((month) => (
+            <Row key={month} month={month} onRemove={() => setReports((all) => all.filter((one) => one !== month))} />
+          ))}
+        </ul>
+      )}
+    </Part>
+  );
+}
+
+function Row({ month, onRemove }: { month: string; onRemove: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <li className="flex flex-wrap items-center gap-4">
+      Rapport van {month}
+      <Button look="secondary" onPress={() => setOpen(true)}>
+        Rapport van {month} verwijderen
+      </Button>
+      <ConfirmDialog
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        title={`Rapport van ${month} verwijderen?`}
+        action="Rapport verwijderen"
+        destructive
+        onConfirm={async () => {
+          await wait();
+          onRemove();
+          return undefined;
+        }}
+      >
+        <p>Dit kun je niet ongedaan maken.</p>
+      </ConfirmDialog>
+    </li>
   );
 }

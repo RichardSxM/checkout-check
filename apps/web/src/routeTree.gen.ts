@@ -14,6 +14,7 @@ import { Route as VoorbeeldenRouteRouteImport } from './routes/voorbeelden/route
 import { Route as VoorbeeldenIndexRouteImport } from './routes/voorbeelden/index'
 import { Route as VoorbeeldenFoutRouteImport } from './routes/voorbeelden/fout'
 import { Route as VoorbeeldenTweedeRouteImport } from './routes/voorbeelden/tweede'
+import { Route as VoorbeeldenWinkelWinkelRouteImport } from './routes/voorbeelden/winkel.$winkel'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const VoorbeeldenTweedeRoute = VoorbeeldenTweedeRouteImport.update({
   path: '/tweede',
   getParentRoute: () => VoorbeeldenRouteRoute,
 } as any)
+const VoorbeeldenWinkelWinkelRoute = VoorbeeldenWinkelWinkelRouteImport.update({
+  id: '/winkel/$winkel',
+  path: '/winkel/$winkel',
+  getParentRoute: () => VoorbeeldenRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,12 +53,14 @@ export interface FileRoutesByFullPath {
   '/voorbeelden/fout': typeof VoorbeeldenFoutRoute
   '/voorbeelden/tweede': typeof VoorbeeldenTweedeRoute
   '/voorbeelden/': typeof VoorbeeldenIndexRoute
+  '/voorbeelden/winkel/$winkel': typeof VoorbeeldenWinkelWinkelRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/voorbeelden/fout': typeof VoorbeeldenFoutRoute
   '/voorbeelden/tweede': typeof VoorbeeldenTweedeRoute
   '/voorbeelden': typeof VoorbeeldenIndexRoute
+  '/voorbeelden/winkel/$winkel': typeof VoorbeeldenWinkelWinkelRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -61,6 +69,7 @@ export interface FileRoutesById {
   '/voorbeelden/fout': typeof VoorbeeldenFoutRoute
   '/voorbeelden/tweede': typeof VoorbeeldenTweedeRoute
   '/voorbeelden/': typeof VoorbeeldenIndexRoute
+  '/voorbeelden/winkel/$winkel': typeof VoorbeeldenWinkelWinkelRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -70,8 +79,14 @@ export interface FileRouteTypes {
     | '/voorbeelden/fout'
     | '/voorbeelden/tweede'
     | '/voorbeelden/'
+    | '/voorbeelden/winkel/$winkel'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/voorbeelden/fout' | '/voorbeelden/tweede' | '/voorbeelden'
+  to:
+    | '/'
+    | '/voorbeelden/fout'
+    | '/voorbeelden/tweede'
+    | '/voorbeelden'
+    | '/voorbeelden/winkel/$winkel'
   id:
     | '__root__'
     | '/'
@@ -79,6 +94,7 @@ export interface FileRouteTypes {
     | '/voorbeelden/fout'
     | '/voorbeelden/tweede'
     | '/voorbeelden/'
+    | '/voorbeelden/winkel/$winkel'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -123,6 +139,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VoorbeeldenTweedeRouteImport
       parentRoute: typeof VoorbeeldenRouteRoute
     }
+    '/voorbeelden/winkel/$winkel': {
+      id: '/voorbeelden/winkel/$winkel'
+      path: '/winkel/$winkel'
+      fullPath: '/voorbeelden/winkel/$winkel'
+      preLoaderRoute: typeof VoorbeeldenWinkelWinkelRouteImport
+      parentRoute: typeof VoorbeeldenRouteRoute
+    }
   }
 }
 
@@ -130,12 +153,14 @@ interface VoorbeeldenRouteRouteChildren {
   VoorbeeldenFoutRoute: typeof VoorbeeldenFoutRoute
   VoorbeeldenTweedeRoute: typeof VoorbeeldenTweedeRoute
   VoorbeeldenIndexRoute: typeof VoorbeeldenIndexRoute
+  VoorbeeldenWinkelWinkelRoute: typeof VoorbeeldenWinkelWinkelRoute
 }
 
 const VoorbeeldenRouteRouteChildren: VoorbeeldenRouteRouteChildren = {
   VoorbeeldenFoutRoute: VoorbeeldenFoutRoute,
   VoorbeeldenTweedeRoute: VoorbeeldenTweedeRoute,
   VoorbeeldenIndexRoute: VoorbeeldenIndexRoute,
+  VoorbeeldenWinkelWinkelRoute: VoorbeeldenWinkelWinkelRoute,
 }
 
 const VoorbeeldenRouteRouteWithChildren =

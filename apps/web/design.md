@@ -57,23 +57,24 @@ Atkinson Hyperlegible Next, made for people with low vision, from our own server
 - Give the menu and account link through the route context: `beforeLoad: () => ({ menu, account })`. The deepest route that gives them wins.
 - After a move, focus goes to the `h1` by itself.
 - `showMessage(kind, text)` shows a message. When you also go to another page, add `{ afterMove: true }`, or the move takes it away.
+- A message is at the top and scrolls with the page, so it never covers the control that has focus. A screen reader always reads it, but someone far down doesn't see it. Then also show the result where they are.
 
 ## Components
 
 Never build a button, field or message inside a page. When something is missing, add it to `src/components/` first, together with an example on `/voorbeelden` and a keyboard test. Otherwise nothing checks it.
 
-| Component                                                 | Use it for                                                                               |
-| --------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `Button`                                                  | Actions. `main` once per part of a page, `secondary` for the rest, `danger` for deleting |
-| `TextLink`                                                | Going somewhere. Always underlined                                                       |
-| `Breadcrumbs`                                             | The way back on deeper pages                                                             |
-| `Form`                                                    | Every form. `onSubmit` gives back the mistakes, and the form does the rest               |
-| `TextField`, `SelectField`, `RadioField`, `CheckboxField` | Fields. Radio buttons up to about five choices, a list for more                          |
-| `StatusLabel`                                             | One word about a state. For scans, take it from `src/scan-status.ts`                     |
-| `Progress`                                                | Something that takes a while. Leave `value` out when nobody knows how far it is          |
-| `DataTable`                                               | Rows that people compare. The first column names the row                                 |
-| `EmptyState`                                              | A list without anything in it yet, with the one action that fills it                     |
-| `ConfirmDialog`                                           | Before something big. With `destructive` when it can't be undone                         |
+| Component                                                 | Use it for                                                                                                                      |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`                                                  | Actions. `main` once per part of a page, `secondary` for the rest, `danger` for deleting                                        |
+| `TextLink`                                                | Going somewhere. Always underlined                                                                                              |
+| `Breadcrumbs`                                             | The way back on deeper pages                                                                                                    |
+| `Form`                                                    | Every form. `onSubmit` gives back the mistakes, and the form does the rest. A mistake without a `field` is about the whole form |
+| `TextField`, `SelectField`, `RadioField`, `CheckboxField` | Fields. Radio buttons up to about five choices, a list for more                                                                 |
+| `StatusLabel`                                             | One word about a state. For scans, take it from `src/scan-status.ts`                                                            |
+| `Progress`                                                | Something that takes a while. Leave `value` out when nobody knows how far it is                                                 |
+| `DataTable`                                               | Rows that people compare. The first column names the row                                                                        |
+| `EmptyState`                                              | A list without anything in it yet, with the one action that fills it                                                            |
+| `ConfirmDialog`                                           | Before something big. With `destructive` when it can't be undone                                                                |
 
 - There are no disabled buttons. Let people press, and say what is missing.
 - There are no placeholders in fields. Use `help`, which stays while typing.

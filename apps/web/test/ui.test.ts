@@ -112,6 +112,29 @@ describe('the page frame', () => {
     await waitForFocus(page, '#menuknop');
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
     assert.equal(await menu.isVisible(), false);
+
+    // Escape in the page itself is not about the menu.
+    await press(page, 'Menu');
+    await page.locator('#winkelnaam').focus();
+    await page.keyboard.press('Escape');
+    assert.equal((await focused(page)).id, 'winkelnaam');
+    assert.equal(await menu.isVisible(), true);
+    // The page you are on: nothing opens, but the menu closes and focus doesn't get lost in it.
+    await menu.getByRole('link', { name: 'Onderdelen' }).focus();
+    await page.keyboard.press('Enter');
+    await waitForFocus(page, 'h1');
+    assert.equal(await menu.isVisible(), false);
+  });
+
+  test('menu items and breadcrumbs can have an address with a part that changes', async (t) => {
+    const page = await visit(t);
+    await page.locator('#menu').getByRole('link', { name: 'Theewinkel' }).click();
+    await waitForFocus(page, 'h1');
+    assert.equal(new URL(page.url()).pathname, '/voorbeelden/winkel/theewinkel');
+    assert.deepEqual(await page.locator('#menu [aria-current="page"]').allTextContents(), ['Theewinkel']);
+    await page.getByRole('navigation', { name: 'Kruimelpad' }).getByRole('link', { name: 'Fietsenzaak' }).click();
+    await page.getByText('Dit is de pagina van fietsenzaak.').waitFor();
+    assert.deepEqual(await page.locator('#menu [aria-current="page"]').allTextContents(), ['Onderdelen']);
   });
 
   test('moving to another page puts focus on its h1 and marks the menu item', async (t) => {
@@ -287,7 +310,66 @@ describe('the components', () => {
   test('before React runs, the button can not send the form', async (t) => {
     const page = await visit(t, '/voorbeelden', { javaScriptEnabled: false });
     assert.equal(await page.locator('#versturen').getAttribute('type'), 'button');
-    assert.equal(await page.locator('form').getAttribute('method'), 'post');
+    assert.equal(await page.locator('form').first().getAttribute('method'), 'post');
+  });
+
+  test('what someone fills in before React runs stays', async (t) => {
+    const page = await browser.newPage();
+    t.after(() => page.close());
+    let release = () => {};
+    const released = new Promise<void>((done) => {
+      release = done;
+    });
+    await page.route('**', async (route) => {
+      if (route.request().resourceType() === 'script') await released;
+      await route.continue();
+    });
+    const problems: string[] = [];
+    page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+    await page.goto(`${app.url}/voorbeelden`, { waitUntil: 'commit' });
+    await page.locator('#notitie').fill('Eerst bellen');
+    await page.locator('#platform').selectOption('woo');
+    await page.getByText('De klant, op papier').click();
+    await page.getByText('Ik mag deze winkel testen').click();
+    await page.getByText('Stuur een bericht als de scan klaar is').click();
+    // Last, so the cursor is still here when React takes over.
+    await page.locator('#winkelnaam').fill('Mijn theewinkel');
+    assert.equal(await page.locator('html[data-ready]').count(), 0, 'React must not run yet');
+    release();
+    await ready(page);
+    assert.equal(await page.locator('#winkelnaam').inputValue(), 'Mijn theewinkel');
+    assert.equal(await page.locator('#notitie').inputValue(), 'Eerst bellen');
+    assert.equal(await page.locator('#platform').inputValue(), 'woo');
+    assert.equal(await page.locator('input[value="klant"]').isChecked(), true);
+    assert.equal(await page.locator('#akkoord').isChecked(), true);
+    assert.equal(await page.locator('#bericht').isChecked(), false);
+    assert.deepEqual(problems, []);
+    // The person just types on.
+    await page.keyboard.type('!');
+    assert.equal(await page.locator('#winkelnaam').inputValue(), 'Mijn theewinkel!');
+  });
+
+  test('a mistake without a field is text, and a field shows only its first mistake', async (t) => {
+    const page = await visit(t);
+    await press(page, 'Winkel bewaren');
+    await waitForFocus(page, 'form section');
+    const items = page.locator('form section li');
+    assert.equal(await items.count(), 5);
+    assert.equal(await items.first().textContent(), 'Je kunt nu geen winkel toevoegen. Verwijder er eerst een.');
+    assert.equal(await items.first().getByRole('link').count(), 0);
+    assert.equal(await page.getByText('Dit adres is te kort').count(), 0);
+  });
+
+  test('a form that can not be sent says so, until it works', async (t) => {
+    const page = await visit(t);
+    await page.locator('#rapportnaam').fill('Mijn rapport');
+    await press(page, 'Rapport bewaren');
+    await waitForFocus(page, 'form section');
+    assert.match((await focusedText(page)) ?? '', /Het versturen is niet gelukt/);
+    assert.equal(await page.locator('#rapportnaam').inputValue(), 'Mijn rapport');
+    await press(page, 'Rapport bewaren');
+    await page.locator('[role="status"]').getByText('Het rapport is bewaard.').waitFor();
+    assert.equal(await page.getByText('Het versturen is niet gelukt').count(), 0);
   });
 
   test('a message is read out each time, without moving focus', async (t) => {
@@ -330,6 +412,38 @@ describe('the components', () => {
     await page.locator('#menu').getByRole('link', { name: 'Onderdelen' }).click();
     await waitForFocus(page, 'h1');
     assert.equal(await page.locator('[data-messages]').innerText(), '');
+  });
+
+  test('a waiting message also shows when only the part after ? changes', async (t) => {
+    const page = await visit(t);
+    await page.evaluate(async () => {
+      const { showMessage } = await import(/* @vite-ignore */ `${location.origin}/src/messages.ts`);
+      showMessage('success', 'Het filter is bewaard.', { afterMove: true });
+      history.pushState({}, '', '?filter=a');
+    });
+    const message = page.locator('[role="status"]').getByText('Het filter is bewaard.');
+    await message.waitFor();
+    await page.evaluate(() => history.pushState({}, '', '?filter=b'));
+    await page.waitForTimeout(500);
+    assert.equal(await message.isVisible(), true, 'a move within the page removes nothing');
+  });
+
+  test('a message never covers the control that has focus', async (t) => {
+    const page = await visit(t, '/voorbeelden', { viewport: { width: 320, height: 500 } });
+    await page.locator('#toon-gelukt').click();
+    await page.locator('[role="status"] p').waitFor();
+    await page.locator('#versturen').focus();
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press('Shift+Tab');
+      const covered = await page.evaluate(() => {
+        const messages = document.querySelector('[data-messages]') as Element;
+        const el = document.activeElement as Element;
+        if (messages.contains(el)) return null;
+        const [bar, own] = [messages.getBoundingClientRect(), el.getBoundingClientRect()];
+        return bar.bottom > own.top && bar.top < own.bottom ? el.id || el.textContent : null;
+      });
+      assert.equal(covered, null);
+    }
   });
 
   test('the dialog keeps focus inside, starts on the safe choice and gives focus back', async (t) => {
@@ -381,6 +495,14 @@ describe('the components', () => {
     await page.getByRole('alertdialog').waitFor({ state: 'detached' });
     await waitForFocus(page, 'h1');
     assert.equal(await page.locator('#open-verwijderen').count(), 0);
+
+    // A dialog that leaves the page together with its row.
+    await press(page, 'Rapport van november verwijderen');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await page.getByRole('alertdialog').waitFor({ state: 'detached' });
+    await waitForFocus(page, 'h1');
+    assert.equal(await button(page, 'Rapport van november verwijderen').count(), 0);
   });
 });
 
@@ -467,6 +589,7 @@ describe('for everyone', () => {
     const line = (current: boolean) =>
       page
         .locator(`#menu a${current ? '[aria-current]' : ':not([aria-current])'}`)
+        .first()
         .evaluate((el) => getComputedStyle(el).borderBottomColor);
     assert.notEqual(await line(true), await line(false), 'the current menu item keeps a line of its own');
     for (const id of ['winkelnaam', 'versturen', 'akkoord']) {
@@ -547,7 +670,13 @@ const noBuild = existsSync(BUILT) ? false : 'there is no built app: run "pnpm bu
 test('the built app has no example pages and only asks its own server for things', { skip: noBuild }, async () => {
   const built = await startBuilt();
   try {
-    for (const path of ['/voorbeelden', '/voorbeelden/tweede', '/voorbeelden/fout', '/bestaat-niet']) {
+    for (const path of [
+      '/voorbeelden',
+      '/voorbeelden/tweede',
+      '/voorbeelden/fout',
+      '/voorbeelden/winkel/thee',
+      '/bestaat-niet',
+    ]) {
       const answer = await fetch(built.url + path);
       assert.equal(answer.status, 404, path);
       const html = await answer.text();

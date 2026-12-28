@@ -4,6 +4,7 @@ import { Label } from 'react-aria-components/Label';
 import { Text } from 'react-aria-components/Text';
 import { TextArea } from 'react-aria-components/TextArea';
 import { TextField as AriaTextField } from 'react-aria-components/TextField';
+import { useTyped } from '../use-typed.ts';
 import { useMistake } from './Form.tsx';
 import { CONTROL, FIELD, type FieldProps, HELP, LABEL, labelText, MISTAKE, mistakeText } from './field.tsx';
 
@@ -17,14 +18,19 @@ export interface TextFieldProps extends FieldProps {
 }
 
 /** There is no placeholder on purpose: it goes away while typing. Use `help`. */
-export function TextField({ type = 'text', rows = 1, defaultValue, autoComplete, ...field }: TextFieldProps) {
+export function TextField({ type = 'text', rows = 1, defaultValue = '', autoComplete, ...field }: TextFieldProps) {
+  const [value, setValue] = useTyped(defaultValue, () => {
+    const control = document.getElementById(field.name);
+    return control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement ? control.value : undefined;
+  });
   const mistake = useMistake(field.name);
   return (
     <AriaTextField
       id={field.name}
       name={field.name}
       type={type}
-      defaultValue={defaultValue}
+      value={value}
+      onChange={setValue}
       autoComplete={autoComplete}
       isRequired={!field.isOptional}
       isInvalid={mistake !== undefined}

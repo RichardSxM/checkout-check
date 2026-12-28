@@ -26,7 +26,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 1 | Stack & architecture | Foundation | done |
 | 2 | Coding standards & tooling | Foundation | done |
 | 3 | Data model | Foundation | done |
-| 4 | Design system & UI foundation | Foundation | planned |
+| 4 | Design system & UI foundation | Foundation | done |
 | 5 | Sign in & agency account | Slice 1 | planned |
 | 6 | Shops & permission | Slice 1 | planned |
 | 7 | Online scan runner | Slice 1 | planned |
@@ -106,10 +106,22 @@ Agencies, people, shops, permissions, journeys, scans, findings and reports. Eac
 
 spec [0002](../specs/0002-data-model/index.md) · code in `apps/web/src/server/`, `apps/web/drizzle/`, `apps/web/scripts/`
 
-### 4. Design system & UI foundation · needs a decision
+### 4. Design system & UI foundation · done
 The look, layout and base components, in Dutch. This product sells accessibility, so its own screens must set the example.
 **Done when:** `design.md` covers type, colour, spacing and components, and every base component meets WCAG 2.2 AA by keyboard and in our own scanner.
-- [ ] Design it (spec): `/architect design system & UI foundation`
+- [x] Design it (spec): `/architect design system & UI foundation`
+- [x] Build it: `/develop design system & UI foundation`
+  - [x] One button through every layer: colours, font, example page, our scanner and the first checks on GitHub (AC-2, AC-3, AC-4, AC-8, AC-15, AC-16)
+  - [x] The page frame with menu, focus after a move, and the "not found" and error pages (AC-5, AC-6, AC-7, AC-13)
+  - [x] Forms with a summary of mistakes (AC-8, AC-9, AC-10)
+  - [x] Messages, status labels, progress, the table and the confirm dialog (AC-8, AC-11 to AC-14)
+  - [x] The full scanner journey, checks for size, zoom and contrast mode, `design.md`, and your VoiceOver session (AC-1, AC-9, AC-14, AC-16, AC-17)
+- [x] Verify it: `/check verify design system & UI foundation`
+- [ ] Test it: `/test design system & UI foundation` (skipped, the build and the review fixes added the tests)
+- [x] Review it (fresh model): `/check review design system & UI foundation` ([findings](../reviews/2026-12-28-feat-design-system.md))
+- [x] Document it: `/document design system & UI foundation`
+
+spec [0003](../specs/0003-design-system/index.md) · code in `apps/web/src/components/`, `apps/web/src/styles.css`, `apps/web/design.md`
 
 ## Slice 1: Scan a shop online
 
@@ -208,6 +220,8 @@ Out of scope for the current build, kept so the plan stays honest.
 - **English app**: a second language for the screens · needs a decision
 - **Checks before release**: run a scan from an agency's own build process · needs a decision
 - **Product analytics**: measure sign ups and use · needs a decision
+- **Scanner: error summaries**: count focus on a summary of mistakes as an announcement, with a case in the demo shop · from spec 0003
+- **Dark mode**: a second set of colour values · from spec 0003
 
 ## Legend
 

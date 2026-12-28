@@ -33,7 +33,7 @@ node --test packages/scanner/test/scan.test.ts   # needs Chrome
 - Other workspaces import a file by name, such as `@checkout-check/scanner/scanner.ts`. There is no index file.
 - Types shared between workspaces live here, never in an app.
 - `scan()` takes the browser's launch settings from its caller. Without them it uses the installed Chrome.
-- `playwright-core` has an exact version, the same one as in `apps/jobs`. Change both together.
+- `playwright-core` has an exact version, the same one as in `apps/jobs` and `apps/web`. Change all three together.
 
 ## Gotchas
 

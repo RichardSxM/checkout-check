@@ -230,7 +230,7 @@ Tracer Bullet: first one component through every layer, from colour value to the
 7. [x] Add `ConfirmDialog` and `DataTable`, satisfies **AC-8**, **AC-12**, **AC-14**
 8. [x] Extend the scanner journey and add the tests for size, narrow screens, large text, high contrast and movement, satisfies **AC-9**, **AC-14**, **AC-16**
 9. [x] Write `apps/web/design.md` from what was built, satisfies **AC-1**
-10. [ ] Follow the VoiceOver steps in `verify.md`, write down what is wrong and fix it, satisfies **AC-17**
+10. [x] Follow the VoiceOver steps in `verify.md`, write down what is wrong and fix it, satisfies **AC-17**
 
 ## Consequences
 

@@ -117,9 +117,9 @@ The look, layout and base components, in Dutch. This product sells accessibility
   - [x] Messages, status labels, progress, the table and the confirm dialog (AC-8, AC-11 to AC-14)
   - [x] The full scanner journey, checks for size, zoom and contrast mode, `design.md`, and your VoiceOver session (AC-1, AC-9, AC-14, AC-16, AC-17)
 - [x] Verify it: `/check verify design system & UI foundation`
-- [ ] Test it: `/test design system & UI foundation`
+- [ ] Test it: `/test design system & UI foundation` (skipped, the build and the review fixes added the tests)
 - [x] Review it (fresh model): `/check review design system & UI foundation` ([findings](../reviews/2026-12-28-feat-design-system.md))
-- [ ] Document it: `/document design system & UI foundation`
+- [x] Document it: `/document design system & UI foundation`
 
 spec [0003](../specs/0003-design-system/index.md) · code in `apps/web/src/components/`, `apps/web/src/styles.css`, `apps/web/design.md`
 

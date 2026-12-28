@@ -6,7 +6,7 @@ The Dutch web app for agencies. For now it has one page, which shows whether the
 
 ## Stack
 
-TanStack Start with React 19, Vite and Nitro. Drizzle with `pg` on Neon Postgres. Zod checks data from outside.
+TanStack Start with React 19, Vite and Nitro. Drizzle with `pg` on Neon Postgres. Zod checks data from outside. Tailwind 4 for styles and React Aria Components for controls that need more than plain HTML.
 
 ## Key files
 
@@ -20,6 +20,10 @@ TanStack Start with React 19, Vite and Nitro. Drizzle with `pg` on Neon Postgres
 | `drizzle/`                                                        | The migrations, generated ones and hand written SQL for functions, rights and triggers |
 | `scripts/`                                                        | The `pnpm db:` commands and the checks that need the real Neon                         |
 | `src/server/status.functions.ts`                                  | The server function the home page calls                                                |
+| `design.md`                                                       | How screens look, which component to use when, and the wording                         |
+| `src/components/`                                                 | The base components, and `PageFrame` around every page                                 |
+| `src/styles.css`                                                  | The only place with colours, sizes and other design values                             |
+| `src/routes/voorbeelden/`                                         | Every component in every state, only in development                                    |
 | `vite.config.ts`                                                  | The build, and loading `.env` for the server                                           |
 
 ## Commands
@@ -31,6 +35,8 @@ pnpm --filter @checkout-check/web start         # run the built app
 pnpm --filter @checkout-check/web typecheck
 node --test apps/web/test/db.test.ts            # needs no real database
 node --test apps/web/test/data.test.ts          # all data tests in PGlite, no real database
+node --test apps/web/test/look.test.ts          # contrast and colour rules, fast, no browser
+node --test apps/web/test/ui.test.ts            # needs Chrome, run `pnpm build` first or one test is skipped
 pnpm db:generate                                # new migration after a change in schema/
 pnpm db:migrate                                 # runs migrations on Neon development
 pnpm db:setup                                   # gives checkout_app a password and fills apps/web/.env
@@ -49,6 +55,10 @@ pnpm db:purge                                   # deletes what was archived or c
 - Every new table with `agency_id` needs `onlyOwnAgency` and its rights for `checkout_app` in the same change. The app never gets the right to delete from it. A test fails without the rules.
 - Take locks in the same order everywhere: agency, shop, then the rest. PGlite has one connection, so only `pnpm db:check` proves locks.
 - Say no with `Refused` and a code. Never log a raw database error, because it holds what someone typed.
+- Design system: build all UI to [design.md](design.md). Token values live in `src/styles.css`.
+- A new component goes in `src/components/`, with an example on `/voorbeelden` and a keyboard test.
+- The keyboard tests may also press Enter and Space, but only on our own example pages on localhost. The rule in the root `AGENTS.md` stays as it is for the scanner.
+- UI tests start the app through `test/ui/app.ts`, which gives it a made up `DATABASE_URL`, so they never reach the real database.
 - Locally, use the Neon `development` branch with made up data, never production data.
 
 ## Gotchas
@@ -57,6 +67,7 @@ pnpm db:purge                                   # deletes what was archived or c
 - Neon closes idle connections when it goes to sleep. The `error` listener on the pool stops that from crashing the app.
 - The app signs in as `checkout_app`, which owns nothing. The owner's address sits in `.env.owner` in the root folder and is only for the `db:` commands.
 - Tests run on Postgres 19 (PGlite) and Neon runs 18.
+- Keep all browser tests in `test/ui.test.ts`. Several development servers would share one Vite cache.
 - `drizzle-kit` doesn't write functions, triggers or rights. Add those in a custom migration: `pnpm db:generate --custom --name <name>`.
 
 ## Agent skills
@@ -75,5 +86,6 @@ pnpm db:purge                                   # deletes what was archived or c
 
 - [0001 Stack and architecture](../../docs/specs/0001-stack-and-architecture/index.md)
 - [0002 Data model](../../docs/specs/0002-data-model/index.md)
+- [0003 Design system](../../docs/specs/0003-design-system/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

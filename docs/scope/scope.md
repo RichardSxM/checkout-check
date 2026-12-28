@@ -26,7 +26,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 1 | Stack & architecture | Foundation | done |
 | 2 | Coding standards & tooling | Foundation | done |
 | 3 | Data model | Foundation | done |
-| 4 | Design system & UI foundation | Foundation | in-progress |
+| 4 | Design system & UI foundation | Foundation | done |
 | 5 | Sign in & agency account | Slice 1 | planned |
 | 6 | Shops & permission | Slice 1 | planned |
 | 7 | Online scan runner | Slice 1 | planned |
@@ -106,7 +106,7 @@ Agencies, people, shops, permissions, journeys, scans, findings and reports. Eac
 
 spec [0002](../specs/0002-data-model/index.md) · code in `apps/web/src/server/`, `apps/web/drizzle/`, `apps/web/scripts/`
 
-### 4. Design system & UI foundation · in-progress
+### 4. Design system & UI foundation · done
 The look, layout and base components, in Dutch. This product sells accessibility, so its own screens must set the example.
 **Done when:** `design.md` covers type, colour, spacing and components, and every base component meets WCAG 2.2 AA by keyboard and in our own scanner.
 - [x] Design it (spec): `/architect design system & UI foundation`
